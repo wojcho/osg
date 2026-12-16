@@ -12,24 +12,15 @@ namespace game::platform::osg {
 class OsgInputHandler : public osgGA::GUIEventHandler {
  public:
   OsgInputHandler(
-    game::input::InputHandler& inputHandler,
-    game::core::EntityId targetPlayer
+    game::input::InputHandler& inputHandler, game::core::EntityId targetPlayer
   );
 
   bool handle(
-    const osgGA::GUIEventAdapter& event,
-    osgGA::GUIActionAdapter& actionAdapter
+    const osgGA::GUIEventAdapter& event, osgGA::GUIActionAdapter& actionAdapter
   ) override;
 
  private:
-  enum class KeyBinding {
-    Forward,
-    Backward,
-    Left,
-    Right,
-    Jump,
-    Unmapped
-  };
+  enum class KeyBinding { Forward, Backward, Left, Right, Jump, Unmapped };
 
   static KeyBinding getKeyBinding(int key) noexcept;
 

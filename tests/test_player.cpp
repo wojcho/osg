@@ -6,6 +6,7 @@
 #include "core/World.hpp"
 #include "math/Constants.hpp"
 #include "math/Vector3.hpp"
+#include "snapshot/PlayerSnapshot.hpp"
 
 using game::core::Entity;
 using game::core::Player;
@@ -154,4 +155,17 @@ TEST(PlayerTest, MovementDoesNotChangeScale) {
   player.move(Vector3::forward());
 
   EXPECT_EQ(player.getTransform().scale, originalScale);
+}
+
+TEST(PlayerTest, SnapshotUsesPlayerSpecificType) {
+  Player player;
+  player.setPosition(Vector3(1.0f, 2.0f, 3.0f));
+
+  const auto snapshot = player.createSnapshot();
+  const auto* playerSnapshot =
+    dynamic_cast<const game::snapshot::PlayerSnapshot*>(snapshot.get());
+
+  ASSERT_NE(playerSnapshot, nullptr);
+  EXPECT_EQ(playerSnapshot->transform.position, Vector3(1.0f, 2.0f, 3.0f));
+  EXPECT_EQ(playerSnapshot->revision, player.getRevision());
 }

@@ -1,12 +1,18 @@
 #pragma once
 
 #include <cstdint>
+#include <memory>
 
 #include "math/Transform.hpp"
+
+namespace game::snapshot {
+struct EntitySnapshot;
+}
 
 namespace game::core {
 
 using EntityId = std::uint64_t;
+using RevisionId = std::uint64_t;
 
 class World;
 
@@ -15,6 +21,10 @@ class Entity {
   virtual ~Entity() = default;
 
   EntityId getId() const noexcept;
+  RevisionId getRevision() const noexcept;
+
+  virtual std::unique_ptr<game::snapshot::EntitySnapshot>
+  createSnapshot() const;
 
   const game::math::Transform& getTransform() const noexcept;
 
@@ -25,7 +35,10 @@ class Entity {
  private:
   friend class World;
 
+  void markChanged() noexcept;
+
   EntityId id = 0;
+  RevisionId revision = 0;
   game::math::Transform transform;
 };
 

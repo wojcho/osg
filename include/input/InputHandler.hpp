@@ -18,9 +18,7 @@ class InputHandler {
   void apply(const InputCommand& command);
   void apply(const MovementInput& movementInput);
 
-  std::optional<PlayerInputState> getState(
-    game::core::EntityId playerId
-  ) const;
+  std::optional<PlayerInputState> getState(game::core::EntityId playerId) const;
 
   void removePlayer(game::core::EntityId playerId) noexcept;
 

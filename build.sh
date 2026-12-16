@@ -59,6 +59,7 @@ build_tests() {
         "$ROOT/src/math" \
         "$ROOT/src/core" \
         "$ROOT/src/input" \
+        "$ROOT/src/snapshot" \
         "$ROOT/src/platform"
     )
 

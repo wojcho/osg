@@ -20,8 +20,7 @@ bool sendKey(
   const osgGA::GUIEventAdapter::EventType eventType,
   const int key
 ) {
-  osg::ref_ptr<osgGA::GUIEventAdapter> event =
-    new osgGA::GUIEventAdapter;
+  osg::ref_ptr<osgGA::GUIEventAdapter> event = new osgGA::GUIEventAdapter;
 
   event->setEventType(eventType);
   event->setKey(key);
@@ -30,18 +29,12 @@ bool sendKey(
 }
 
 bool keyDown(
-  OsgInputHandler& handler,
-  osgViewer::Viewer& viewer,
-  const int key
+  OsgInputHandler& handler, osgViewer::Viewer& viewer, const int key
 ) {
   return sendKey(handler, viewer, osgGA::GUIEventAdapter::KEYDOWN, key);
 }
 
-bool keyUp(
-  OsgInputHandler& handler,
-  osgViewer::Viewer& viewer,
-  const int key
-) {
+bool keyUp(OsgInputHandler& handler, osgViewer::Viewer& viewer, const int key) {
   return sendKey(handler, viewer, osgGA::GUIEventAdapter::KEYUP, key);
 }
 
@@ -83,10 +76,7 @@ TEST(OsgInputHandlerTest, MultipleMovementKeysAreCombined) {
   const auto state = inputHandler.getState(7);
   ASSERT_TRUE(state.has_value());
 
-  EXPECT_EQ(
-    state->movementDirection,
-    Vector3(1.0f, 1.0f, 0.0f)
-  );
+  EXPECT_EQ(state->movementDirection, Vector3(1.0f, 1.0f, 0.0f));
 }
 
 TEST(OsgInputHandlerTest, OpposingKeysCancelEachOther) {
@@ -141,12 +131,9 @@ TEST(OsgInputHandlerTest, NonKeyboardEventIsNotConsumed) {
   OsgInputHandler osgInputHandler(inputHandler, 7);
   osgViewer::Viewer viewer;
 
-  EXPECT_FALSE(sendKey(
-    osgInputHandler,
-    viewer,
-    osgGA::GUIEventAdapter::PUSH,
-    'w'
-  ));
+  EXPECT_FALSE(
+    sendKey(osgInputHandler, viewer, osgGA::GUIEventAdapter::PUSH, 'w')
+  );
   EXPECT_FALSE(inputHandler.getState(7).has_value());
 }
 

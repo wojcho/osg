@@ -16,7 +16,9 @@ class Player : public Entity {
   // The input vector's magnitude determines the movement distance.
   // No velocity, acceleration, physics, or time dependency is involved.
   void move(const game::math::Vector3& inputDirection) noexcept;
+
+  std::unique_ptr<game::snapshot::EntitySnapshot>
+  createSnapshot() const override;
 };
 
 }  // namespace game::core
-

@@ -5,7 +5,7 @@
 - [x] Player movement
 - [x] Input abstractions
 - [x] OSG input adapter
-- [ ] World snapshots and change tracking
+- [x] World snapshots and change tracking
 - [ ] Render abstractions
 - [ ] OSG rendering
 - [ ] Player camera, flat world with a box

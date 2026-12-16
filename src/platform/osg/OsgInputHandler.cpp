@@ -56,7 +56,9 @@ bool OsgInputHandler::handle(
 
     case KeyBinding::Jump:
       inputHandler.apply(
-        game::input::InputCommand{targetPlayer, game::input::Action::Jump, pressed}
+        game::input::InputCommand{
+          targetPlayer, game::input::Action::Jump, pressed
+        }
       );
       return true;
 

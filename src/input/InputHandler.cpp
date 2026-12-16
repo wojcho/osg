@@ -37,9 +37,7 @@ std::optional<PlayerInputState> InputHandler::getState(
   return it->second;
 }
 
-void InputHandler::removePlayer(
-  const game::core::EntityId playerId
-) noexcept {
+void InputHandler::removePlayer(const game::core::EntityId playerId) noexcept {
   playerStates.erase(playerId);
 }
 

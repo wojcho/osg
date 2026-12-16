@@ -13,6 +13,9 @@ class Box : public Entity {
 
   const game::math::Vector3& getDimensions() const noexcept;
 
+  std::unique_ptr<game::snapshot::EntitySnapshot>
+  createSnapshot() const override;
+
  private:
   // Full side lengths of the box in local space, not half-extents.
   //

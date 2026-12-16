@@ -5,10 +5,19 @@
 #include <type_traits>
 #include <unordered_map>
 #include <utility>
+#include <vector>
 
 #include "core/Entity.hpp"
+#include "snapshot/EntitySnapshot.hpp"
 
 namespace game::core {
+
+using RevisionMap = std::unordered_map<EntityId, RevisionId>;
+
+struct SnapshotChanges {
+  std::vector<std::unique_ptr<game::snapshot::EntitySnapshot>> updated;
+  std::vector<EntityId> removed;
+};
 
 class World {
  public:
@@ -29,6 +38,11 @@ class World {
   bool removeEntity(EntityId id) noexcept;
 
   std::size_t getEntityCount() const noexcept;
+
+  std::vector<std::unique_ptr<game::snapshot::EntitySnapshot>>
+  getFullSnapshot() const;
+
+  SnapshotChanges getChangesSince(const RevisionMap& knownRevisions) const;
 
  private:
   EntityId nextEntityId = 1;

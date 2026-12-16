@@ -65,10 +65,7 @@ TEST(InputHandlerTest, InputStatesAreIndependentBetweenPlayers) {
   EXPECT_EQ(firstPlayerState->movementDirection, Vector3::zero());
 
   EXPECT_EQ(secondPlayerState->activeActions.count(Action::Jump), 0U);
-  EXPECT_EQ(
-    secondPlayerState->movementDirection,
-    Vector3(1.0f, 0.0f, 0.0f)
-  );
+  EXPECT_EQ(secondPlayerState->movementDirection, Vector3(1.0f, 0.0f, 0.0f));
 }
 
 TEST(InputHandlerTest, RemovingPlayerDiscardsItsInputState) {
