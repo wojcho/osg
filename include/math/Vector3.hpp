@@ -48,9 +48,7 @@ struct Vector3 {
   //
   // Rotation order: roll, pitch, yaw.
   // All angles are expressed in radians.
-  Vector3 rotatedBy(
-    const Vector3& pitchYawRollRadians
-  ) const noexcept;
+  Vector3 rotatedBy(const Vector3& pitchYawRollRadians) const noexcept;
 
   static Vector3 zero() noexcept;
   static Vector3 up() noexcept;

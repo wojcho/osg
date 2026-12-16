@@ -1,11 +1,11 @@
 #include <gtest/gtest.h>
 
-#include "math/Transform.hpp"
 #include "math/Constants.hpp"
+#include "math/Transform.hpp"
 
+using game::math::HALF_PI;
 using game::math::Transform;
 using game::math::Vector3;
-using game::math::HALF_PI;
 
 TEST(TransformTest, DefaultConstructorCreatesIdentityTransform) {
   const Transform transform;
@@ -71,8 +71,7 @@ TEST(TransformTest, TransformDirectionAppliesRotation) {
 
   transform.rotation = Vector3(0.0f, HALF_PI, 0.0f);
 
-  const Vector3 result =
-    transform.transformDirection(Vector3::forward());
+  const Vector3 result = transform.transformDirection(Vector3::forward());
 
   EXPECT_NEAR(result.x, -1.0f, 1e-6f);
   EXPECT_NEAR(result.y, 0.0f, 1e-6f);
@@ -86,10 +85,7 @@ TEST(TransformTest, TransformDirectionIgnoresPosition) {
 
   const Vector3 direction(1.0f, 2.0f, 3.0f);
 
-  EXPECT_EQ(
-    transform.transformDirection(direction),
-    direction
-  );
+  EXPECT_EQ(transform.transformDirection(direction), direction);
 }
 
 TEST(TransformTest, TransformDirectionIgnoresScale) {
@@ -99,10 +95,7 @@ TEST(TransformTest, TransformDirectionIgnoresScale) {
 
   const Vector3 direction(1.0f, 2.0f, 3.0f);
 
-  EXPECT_EQ(
-    transform.transformDirection(direction),
-    direction
-  );
+  EXPECT_EQ(transform.transformDirection(direction), direction);
 }
 
 TEST(TransformTest, InverseTransformDirectionReversesRotation) {
@@ -112,11 +105,9 @@ TEST(TransformTest, InverseTransformDirectionReversesRotation) {
 
   const Vector3 original(1.0f, 2.0f, 3.0f);
 
-  const Vector3 worldDirection =
-    transform.transformDirection(original);
+  const Vector3 worldDirection = transform.transformDirection(original);
 
-  const Vector3 result =
-    transform.inverseTransformDirection(worldDirection);
+  const Vector3 result = transform.inverseTransformDirection(worldDirection);
 
   EXPECT_NEAR(result.x, original.x, 1e-5f);
   EXPECT_NEAR(result.y, original.y, 1e-5f);
@@ -131,10 +122,7 @@ TEST(TransformTest, InverseTransformDirectionIgnoresPositionAndScale) {
 
   const Vector3 direction(1.0f, 2.0f, 3.0f);
 
-  EXPECT_EQ(
-    transform.inverseTransformDirection(direction),
-    direction
-  );
+  EXPECT_EQ(transform.inverseTransformDirection(direction), direction);
 }
 
 TEST(TransformTest, TransformDirectionPreservesLength) {
@@ -144,8 +132,7 @@ TEST(TransformTest, TransformDirectionPreservesLength) {
 
   const Vector3 direction(2.0f, 3.0f, 4.0f);
 
-  const Vector3 result =
-    transform.transformDirection(direction);
+  const Vector3 result = transform.transformDirection(direction);
 
   EXPECT_NEAR(result.length(), direction.length(), 1e-5f);
 }

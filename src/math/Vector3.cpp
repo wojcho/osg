@@ -107,38 +107,24 @@ Vector3 Vector3::rotatedAroundX(const float radians) const noexcept {
   const float cosine = std::cos(radians);
   const float sine = std::sin(radians);
 
-  return {
-    x,
-    y * cosine - z * sine,
-    y * sine + z * cosine
-  };
+  return {x, y * cosine - z * sine, y * sine + z * cosine};
 }
 
 Vector3 Vector3::rotatedAroundY(const float radians) const noexcept {
   const float cosine = std::cos(radians);
   const float sine = std::sin(radians);
 
-  return {
-    x * cosine + z * sine,
-    y,
-    -x * sine + z * cosine
-  };
+  return {x * cosine + z * sine, y, -x * sine + z * cosine};
 }
 
 Vector3 Vector3::rotatedAroundZ(const float radians) const noexcept {
   const float cosine = std::cos(radians);
   const float sine = std::sin(radians);
 
-  return {
-    x * cosine - y * sine,
-    x * sine + y * cosine,
-    z
-  };
+  return {x * cosine - y * sine, x * sine + y * cosine, z};
 }
 
-Vector3 Vector3::rotatedBy(
-  const Vector3& pitchYawRollRadians
-) const noexcept {
+Vector3 Vector3::rotatedBy(const Vector3& pitchYawRollRadians) const noexcept {
   // Apply roll around the local forward axis.
   Vector3 result = rotatedAroundY(pitchYawRollRadians.z);
 
