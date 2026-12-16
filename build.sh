@@ -40,6 +40,11 @@ build_app() {
         "${OSG_LIBS[@]}"
 }
 
+run_app() {
+    echo "==> Running application"
+    "$BUILD/osg-experiment"
+}
+
 build_tests() {
     echo "==> Building tests"
 
@@ -167,14 +172,18 @@ install() {
 }
 
 case "${1:-all}" in # All is default
-    all)
+    build-all)
         build_app
         build_tests
         ;;
-    app)
+    build-app)
         build_app
         ;;
-    test)
+    run-app)
+        build_app
+        run_app
+        ;;
+    run-tests)
         build_tests
         run_tests
         ;;
@@ -194,7 +203,7 @@ case "${1:-all}" in # All is default
         install
         ;;
     *)
-        echo "Usage: $0 {all|app|test|format|lint|clean}"
+        echo "Usage: $0 {build-all|build-app|run-app|run-tests|format|lint|clean|status|install}"
         exit 1
         ;;
 esac
