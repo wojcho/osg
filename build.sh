@@ -55,14 +55,20 @@ build_tests() {
     echo "==> Building tests"
 
     mapfile -d '' TEST_SOURCES < <(find_sources "$ROOT/tests")
-    mapfile -d '' APP_SOURCES < <(find_sources "$ROOT/src/math" "$ROOT/src/core" "$ROOT/src/input")
+    mapfile -d '' APP_SOURCES < <(find_sources \
+        "$ROOT/src/math" \
+        "$ROOT/src/core" \
+        "$ROOT/src/input" \
+        "$ROOT/src/platform"
+    )
 
     "$CXX" "${CXXFLAGS[@]}" \
         -I"$ROOT/include" \
         "${TEST_SOURCES[@]}" \
         "${APP_SOURCES[@]}" \
         -o "$BUILD/tests" \
-        -lgtest_main -lgtest -pthread
+        -lgtest_main -lgtest -pthread \
+        "${OSG_LIBS[@]}"
 }
 
 run_tests() {
