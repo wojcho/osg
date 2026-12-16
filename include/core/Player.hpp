@@ -19,3 +19,4 @@ class Player : public Entity {
 };
 
 }  // namespace game::core
+

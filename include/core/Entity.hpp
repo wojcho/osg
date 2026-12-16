@@ -17,7 +17,10 @@ class Entity {
   EntityId getId() const noexcept;
 
   const game::math::Transform& getTransform() const noexcept;
-  game::math::Transform& getTransform() noexcept;
+
+  void setPosition(const game::math::Vector3& position) noexcept;
+  void setRotation(const game::math::Vector3& rotation) noexcept;
+  void setScale(const game::math::Vector3& scale) noexcept;
 
  private:
   friend class World;

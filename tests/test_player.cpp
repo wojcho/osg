@@ -65,7 +65,7 @@ TEST(PlayerTest, MovesUpWithoutRotation) {
 TEST(PlayerTest, MovementRespectsPlayerYaw) {
   Player player;
 
-  player.getTransform().rotation.y = HALF_PI;
+  player.setRotation(Vector3(0.0f, HALF_PI, 0.0f));
 
   player.move(Vector3::forward());
 
@@ -79,7 +79,7 @@ TEST(PlayerTest, MovementRespectsPlayerYaw) {
 TEST(PlayerTest, MovementRespectsPlayerPitch) {
   Player player;
 
-  player.getTransform().rotation.x = HALF_PI;
+  player.setRotation(Vector3(HALF_PI, 0.0f, 0.0f));
 
   player.move(Vector3::forward());
 
@@ -93,7 +93,7 @@ TEST(PlayerTest, MovementRespectsPlayerPitch) {
 TEST(PlayerTest, MovementRespectsPlayerRoll) {
   Player player;
 
-  player.getTransform().rotation.z = HALF_PI;
+  player.setRotation(Vector3(0.0f, 0.0f, HALF_PI));
 
   player.move(Vector3::right());
 
@@ -115,7 +115,7 @@ TEST(PlayerTest, MovementPreservesInputMagnitude) {
 TEST(PlayerTest, ZeroInputDoesNotChangePosition) {
   Player player;
 
-  player.getTransform().position = Vector3(5.0f, 6.0f, 7.0f);
+  player.setPosition(Vector3(5.0f, 6.0f, 7.0f));
 
   player.move(Vector3::zero());
 
@@ -137,7 +137,7 @@ TEST(PlayerTest, MovementDoesNotChangeRotation) {
 
   const Vector3 originalRotation(0.3f, 0.7f, 0.2f);
 
-  player.getTransform().rotation = originalRotation;
+  player.setRotation(originalRotation);
 
   player.move(Vector3::forward());
 
@@ -149,7 +149,7 @@ TEST(PlayerTest, MovementDoesNotChangeScale) {
 
   const Vector3 originalScale(2.0f, 3.0f, 4.0f);
 
-  player.getTransform().scale = originalScale;
+  player.setScale(originalScale);
 
   player.move(Vector3::forward());
 
