@@ -33,6 +33,25 @@ struct Vector3 {
 
   Vector3 normalized() const noexcept;
 
+  // Rotates the vector around an individual axis.
+  // All angles are expressed in radians.
+  // Uses the standard right-handed rotation convention.
+  Vector3 rotatedAroundX(float radians) const noexcept;
+  Vector3 rotatedAroundY(float radians) const noexcept;
+  Vector3 rotatedAroundZ(float radians) const noexcept;
+
+  // Applies engine-specific Euler rotation.
+  //
+  // rotation.x = pitch (positive down)
+  // rotation.y = yaw   (positive left)
+  // rotation.z = roll  (positive right side down)
+  //
+  // Rotation order: roll, pitch, yaw.
+  // All angles are expressed in radians.
+  Vector3 rotatedBy(
+    const Vector3& pitchYawRollRadians
+  ) const noexcept;
+
   static Vector3 zero() noexcept;
   static Vector3 up() noexcept;
   static Vector3 right() noexcept;

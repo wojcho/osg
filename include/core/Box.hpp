@@ -14,8 +14,13 @@ class Box : public Entity {
   const game::math::Vector3& getDimensions() const noexcept;
 
  private:
+  // Full side lengths of the box in local space, not half-extents.
+  //
+  // For example, dimensions (2, 4, 6) describe a box with
+  // side lengths 2, 4, and 6, centered around its local origin.
+  //
+  // The entity's Transform::scale can further scale these dimensions.
   game::math::Vector3 dimensions;
 };
 
 }  // namespace game::core
-

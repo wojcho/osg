@@ -16,4 +16,21 @@ Transform::Transform(
   : position(newPosition), rotation(newRotation), scale(newScale) {
 }
 
+Vector3 Transform::transformDirection(
+  const Vector3& localDirection
+) const noexcept {
+  return localDirection.rotatedBy(rotation);
+}
+
+Vector3 Transform::inverseTransformDirection(
+  const Vector3& worldDirection
+) const noexcept {
+  // Reverse the Euler rotation order and negate each angle.
+  Vector3 result = worldDirection.rotatedAroundZ(-rotation.y);
+  result = result.rotatedAroundX(rotation.x);
+  result = result.rotatedAroundY(-rotation.z);
+
+  return result;
+}
+
 }  // namespace game::math

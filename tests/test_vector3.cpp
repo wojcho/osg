@@ -4,8 +4,10 @@
 #include <stdexcept>
 
 #include "math/Vector3.hpp"
+#include "math/Constants.hpp"
 
 using game::math::Vector3;
+using game::math::HALF_PI;
 
 TEST(Vector3Test, DefaultConstructorCreatesZeroVector) {
   const Vector3 vector;
@@ -154,4 +156,106 @@ TEST(Vector3Test, StandardDirectionVectors) {
   EXPECT_EQ(Vector3::up(), Vector3(0.0f, 0.0f, 1.0f));
   EXPECT_EQ(Vector3::right(), Vector3(1.0f, 0.0f, 0.0f));
   EXPECT_EQ(Vector3::forward(), Vector3(0.0f, 1.0f, 0.0f));
+}
+
+TEST(Vector3Test, RotationAroundXAxis) {
+  const Vector3 result =
+    Vector3(0.0f, 1.0f, 0.0f).rotatedAroundX(HALF_PI);
+
+  EXPECT_NEAR(result.x, 0.0f, 1e-6f);
+  EXPECT_NEAR(result.y, 0.0f, 1e-6f);
+  EXPECT_NEAR(result.z, 1.0f, 1e-6f);
+}
+
+TEST(Vector3Test, RotationAroundYAxis) {
+  const Vector3 result =
+    Vector3(1.0f, 0.0f, 0.0f).rotatedAroundY(HALF_PI);
+
+  EXPECT_NEAR(result.x, 0.0f, 1e-6f);
+  EXPECT_NEAR(result.y, 0.0f, 1e-6f);
+  EXPECT_NEAR(result.z, -1.0f, 1e-6f);
+}
+
+TEST(Vector3Test, RotationAroundZAxis) {
+  const Vector3 result =
+    Vector3(1.0f, 0.0f, 0.0f).rotatedAroundZ(HALF_PI);
+
+  EXPECT_NEAR(result.x, 0.0f, 1e-6f);
+  EXPECT_NEAR(result.y, 1.0f, 1e-6f);
+  EXPECT_NEAR(result.z, 0.0f, 1e-6f);
+}
+
+TEST(Vector3Test, ZeroRotationDoesNotChangeVector) {
+  const Vector3 vector(1.0f, 2.0f, 3.0f);
+
+  EXPECT_EQ(vector.rotatedAroundX(0.0f), vector);
+  EXPECT_EQ(vector.rotatedAroundY(0.0f), vector);
+  EXPECT_EQ(vector.rotatedAroundZ(0.0f), vector);
+}
+
+TEST(Vector3Test, RotationPreservesVectorLength) {
+  const Vector3 vector(2.0f, 3.0f, 4.0f);
+
+  const Vector3 result = vector.rotatedBy(
+    Vector3(0.5f, 1.0f, 0.25f)
+  );
+
+  EXPECT_NEAR(result.length(), vector.length(), 1e-5f);
+}
+
+TEST(Vector3Test, EulerPitchPositivePointsForwardDownward) {
+  const Vector3 forward = Vector3::forward();
+
+  const Vector3 result = forward.rotatedBy(
+    Vector3(HALF_PI, 0.0f, 0.0f)
+  );
+
+  EXPECT_NEAR(result.x, 0.0f, 1e-6f);
+  EXPECT_NEAR(result.y, 0.0f, 1e-6f);
+  EXPECT_NEAR(result.z, -1.0f, 1e-6f);
+}
+
+TEST(Vector3Test, EulerYawPositiveTurnsForwardLeft) {
+  const Vector3 result = Vector3::forward().rotatedBy(
+    Vector3(0.0f, HALF_PI, 0.0f)
+  );
+
+  EXPECT_NEAR(result.x, -1.0f, 1e-6f);
+  EXPECT_NEAR(result.y, 0.0f, 1e-6f);
+  EXPECT_NEAR(result.z, 0.0f, 1e-6f);
+}
+
+TEST(Vector3Test, EulerRollPositiveMovesRightDownward) {
+  const Vector3 result = Vector3::right().rotatedBy(
+    Vector3(0.0f, 0.0f, HALF_PI)
+  );
+
+  EXPECT_NEAR(result.x, 0.0f, 1e-6f);
+  EXPECT_NEAR(result.y, 0.0f, 1e-6f);
+  EXPECT_NEAR(result.z, -1.0f, 1e-6f);
+}
+
+TEST(Vector3Test, EulerZeroRotationDoesNotChangeVector) {
+  const Vector3 vector(1.0f, 2.0f, 3.0f);
+
+  EXPECT_EQ(
+    vector.rotatedBy(Vector3::zero()),
+    vector
+  );
+}
+
+TEST(Vector3Test, EulerRotationMatchesDocumentedOrder) {
+  const Vector3 vector(1.0f, 2.0f, 3.0f);
+  const Vector3 rotation(0.3f, 0.7f, 0.2f);
+
+  const Vector3 expected =
+    vector.rotatedAroundY(rotation.z)
+          .rotatedAroundX(-rotation.x)
+          .rotatedAroundZ(rotation.y);
+
+  const Vector3 result = vector.rotatedBy(rotation);
+
+  EXPECT_NEAR(result.x, expected.x, 1e-6f);
+  EXPECT_NEAR(result.y, expected.y, 1e-6f);
+  EXPECT_NEAR(result.z, expected.z, 1e-6f);
 }

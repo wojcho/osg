@@ -103,6 +103,57 @@ Vector3 Vector3::normalized() const noexcept {
   return *this * (1.0f / magnitude);
 }
 
+Vector3 Vector3::rotatedAroundX(const float radians) const noexcept {
+  const float cosine = std::cos(radians);
+  const float sine = std::sin(radians);
+
+  return {
+    x,
+    y * cosine - z * sine,
+    y * sine + z * cosine
+  };
+}
+
+Vector3 Vector3::rotatedAroundY(const float radians) const noexcept {
+  const float cosine = std::cos(radians);
+  const float sine = std::sin(radians);
+
+  return {
+    x * cosine + z * sine,
+    y,
+    -x * sine + z * cosine
+  };
+}
+
+Vector3 Vector3::rotatedAroundZ(const float radians) const noexcept {
+  const float cosine = std::cos(radians);
+  const float sine = std::sin(radians);
+
+  return {
+    x * cosine - y * sine,
+    x * sine + y * cosine,
+    z
+  };
+}
+
+Vector3 Vector3::rotatedBy(
+  const Vector3& pitchYawRollRadians
+) const noexcept {
+  // Apply roll around the local forward axis.
+  Vector3 result = rotatedAroundY(pitchYawRollRadians.z);
+
+  // Positive pitch is defined as looking down.
+  // Standard positive rotation around X would look up,
+  // so the pitch angle is negated.
+  result = result.rotatedAroundX(-pitchYawRollRadians.x);
+
+  // Apply yaw around the world up axis.
+  // Positive yaw turns left in the engine's coordinate system.
+  result = result.rotatedAroundZ(pitchYawRollRadians.y);
+
+  return result;
+}
+
 Vector3 Vector3::zero() noexcept {
   return {0.0f, 0.0f, 0.0f};
 }
