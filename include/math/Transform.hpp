@@ -12,7 +12,9 @@ struct Transform {
   Transform() noexcept;
 
   Transform(
-    const Vector3& newPosition, const Vector3& newRotation, const Vector3& newScale
+    const Vector3& newPosition,
+    const Vector3& newRotation,
+    const Vector3& newScale
   ) noexcept;
 };
 

@@ -9,7 +9,9 @@ Transform::Transform() noexcept
 }
 
 Transform::Transform(
-  const Vector3& newPosition, const Vector3& newRotation, const Vector3& newScale
+  const Vector3& newPosition,
+  const Vector3& newRotation,
+  const Vector3& newScale
 ) noexcept
   : position(newPosition), rotation(newRotation), scale(newScale) {
 }

@@ -9,7 +9,8 @@ namespace game::math {
 Vector3::Vector3() noexcept : x(0.0f), y(0.0f), z(0.0f) {
 }
 
-Vector3::Vector3(float newX, float newY, float newZ) noexcept : x(newX), y(newY), z(newZ) {
+Vector3::Vector3(float newX, float newY, float newZ) noexcept
+  : x(newX), y(newY), z(newZ) {
 }
 
 Vector3 Vector3::operator+(const Vector3& other) const noexcept {

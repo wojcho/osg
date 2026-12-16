@@ -1,7 +1,7 @@
 #include <gtest/gtest.h>
 
-#include <stdexcept>
 #include <cmath>
+#include <stdexcept>
 
 #include "math/Vector3.hpp"
 
@@ -64,7 +64,9 @@ TEST(Vector3Test, ScalarDivision) {
 }
 
 TEST(Vector3Test, DivisionByZeroSpecialValue) {
-  EXPECT_EQ(Vector3(1.0f, 2.0f, 3.0f) / 0.0f, Vector3(INFINITY, INFINITY, INFINITY));
+  EXPECT_EQ(
+    Vector3(1.0f, 2.0f, 3.0f) / 0.0f, Vector3(INFINITY, INFINITY, INFINITY)
+  );
 }
 
 TEST(Vector3Test, AdditionAssignment) {
