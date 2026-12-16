@@ -29,13 +29,19 @@ fi
 OSG_CFLAGS=($(pkg-config --cflags "$OSG_PKG"))
 OSG_LIBS=($(pkg-config --libs "$OSG_PKG"))
 
+find_sources() {
+    find "$@" -type f -name '*.cpp' -print0 | sort -z
+}
+
 build_app() {
     echo "==> Building application"
+
+    mapfile -d '' APP_SOURCES < <(find_sources "$ROOT/src")
 
     "$CXX" "${CXXFLAGS[@]}" \
         -I"$ROOT/include" \
         "${OSG_CFLAGS[@]}" \
-        "$ROOT/src/main.cpp" \
+        "${APP_SOURCES[@]}" \
         -o "$BUILD/osg-experiment" \
         "${OSG_LIBS[@]}"
 }
@@ -48,9 +54,13 @@ run_app() {
 build_tests() {
     echo "==> Building tests"
 
+    mapfile -d '' TEST_SOURCES < <(find_sources "$ROOT/tests")
+    mapfile -d '' APP_SOURCES < <(find_sources "$ROOT/src/math")
+
     "$CXX" "${CXXFLAGS[@]}" \
         -I"$ROOT/include" \
-        "$ROOT/tests/test_main.cpp" \
+        "${TEST_SOURCES[@]}" \
+        "${APP_SOURCES[@]}" \
         -o "$BUILD/tests" \
         -lgtest_main -lgtest -pthread
 }
@@ -72,14 +82,14 @@ format() {
 lint() {
     echo "==> Running clang-tidy"
 
-    clang-tidy "$ROOT/src/main.cpp" \
+    mapfile -d '' SOURCES < <(
+        find_sources "$ROOT/src" "$ROOT/tests"
+    )
+
+    clang-tidy "${SOURCES[@]}" \
         -- -std=c++17 \
         -I"$ROOT/include" \
         "${OSG_CFLAGS[@]}"
-
-    clang-tidy "$ROOT/tests/test_main.cpp" \
-        -- -std=c++17 \
-        -I"$ROOT/include"
 }
 
 clean() {

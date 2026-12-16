@@ -1,7 +1,7 @@
 # osg
 
 - [ ] player camera, flat world with a box
-  - [ ] Math primitives
+  - [x] Math primitives
   - [ ] Game state
   - [ ] Player movement
   - [ ] OSG renderer
