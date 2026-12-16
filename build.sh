@@ -55,7 +55,7 @@ build_tests() {
     echo "==> Building tests"
 
     mapfile -d '' TEST_SOURCES < <(find_sources "$ROOT/tests")
-    mapfile -d '' APP_SOURCES < <(find_sources "$ROOT/src/math" "$ROOT/src/core")
+    mapfile -d '' APP_SOURCES < <(find_sources "$ROOT/src/math" "$ROOT/src/core" "$ROOT/src/input")
 
     "$CXX" "${CXXFLAGS[@]}" \
         -I"$ROOT/include" \
