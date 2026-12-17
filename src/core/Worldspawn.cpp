@@ -29,4 +29,16 @@ Worldspawn::createSnapshot() const {
   );
 }
 
+void Worldspawn::setPosition(const game::math::Vector3&) noexcept {
+  // Ignored: brushes are in world space; transform stays identity.
+}
+
+void Worldspawn::setRotation(const game::math::Vector3&) noexcept {
+  // Ignored: brushes are in world space; transform stays identity.
+}
+
+void Worldspawn::setScale(const game::math::Vector3&) noexcept {
+  // Ignored: brushes are in world space; transform stays identity.
+}
+
 }  // namespace game::core

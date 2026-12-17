@@ -3,15 +3,15 @@
 #include <cmath>
 
 #include "core/Player.hpp"
+#include "simulation/MovementConstants.hpp"
 
 namespace game::simulation {
 
 GameSimulation::GameSimulation(
   game::core::World& newWorld,
-  game::input::InputHandler& newInputHandler,
-  const MovementConfig& newConfig
+  game::input::InputHandler& newInputHandler
 ) noexcept
-  : world(newWorld), inputHandler(newInputHandler), config(newConfig) {
+  : world(newWorld), inputHandler(newInputHandler) {
 }
 
 void GameSimulation::applyLook() {
@@ -40,7 +40,7 @@ void GameSimulation::tick(const float dt) {
 
     // Normalized so diagonal movement is not faster.
     player.move(
-      input->movementDirection.normalized() * (config.moveSpeed * dt)
+      input->movementDirection.normalized() * (MOVE_SPEED * dt)
     );
   });
 }

@@ -2,7 +2,7 @@
 
 #include "core/World.hpp"
 #include "input/InputHandler.hpp"
-#include "simulation/MovementConfig.hpp"
+#include "simulation/MovementConstants.hpp"
 
 namespace game::simulation {
 
@@ -12,8 +12,7 @@ class GameSimulation {
  public:
   GameSimulation(
     game::core::World& world,
-    game::input::InputHandler& inputHandler,
-    const MovementConfig& config = {}
+    game::input::InputHandler& inputHandler
   ) noexcept;
 
   // Applies accumulated mouse look. Call once per frame, before ticking.
@@ -25,7 +24,6 @@ class GameSimulation {
  private:
   game::core::World& world;
   game::input::InputHandler& inputHandler;
-  MovementConfig config;
 };
 
 }  // namespace game::simulation

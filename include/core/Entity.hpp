@@ -28,9 +28,9 @@ class Entity {
 
   const game::math::Transform& getTransform() const noexcept;
 
-  void setPosition(const game::math::Vector3& position) noexcept;
-  void setRotation(const game::math::Vector3& rotation) noexcept;
-  void setScale(const game::math::Vector3& scale) noexcept;
+  virtual void setPosition(const game::math::Vector3& position) noexcept;
+  virtual void setRotation(const game::math::Vector3& rotation) noexcept;
+  virtual void setScale(const game::math::Vector3& scale) noexcept;
 
  protected:
   void markChanged() noexcept;

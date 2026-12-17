@@ -16,7 +16,7 @@ struct Fixture {
   World world;
   InputHandler input;
   Player& player = world.createEntity<Player>();
-  GameSimulation simulation{world, input, {2.0f}};
+  GameSimulation simulation{world, input};
 };
 
 }  // namespace
@@ -27,7 +27,7 @@ TEST(GameSimulationTest, MovesPlayerByConfiguredSpeed) {
 
   f.simulation.tick(0.5f);
 
-  EXPECT_EQ(f.player.getTransform().position, Vector3(0.0f, 1.0f, 0.0f));
+  EXPECT_EQ(f.player.getTransform().position, Vector3(0.0f, 1.5f, 0.0f));
 }
 
 TEST(GameSimulationTest, DiagonalMovementIsNotFaster) {
@@ -36,7 +36,7 @@ TEST(GameSimulationTest, DiagonalMovementIsNotFaster) {
 
   f.simulation.tick(0.5f);
 
-  EXPECT_NEAR(f.player.getTransform().position.length(), 1.0f, 1e-5f);
+  EXPECT_NEAR(f.player.getTransform().position.length(), 1.5f, 1e-5f);
 }
 
 TEST(GameSimulationTest, AppliesLookOnce) {
