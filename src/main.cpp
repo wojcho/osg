@@ -22,12 +22,26 @@ int main() {
   game::input::InputHandler inputHandler;
   game::platform::osg::OsgRenderer renderer;
 
-  ::osg::ref_ptr<game::platform::osg::OsgInputHandler> osgInputHandler =
-    new game::platform::osg::OsgInputHandler(inputHandler, player.getId());
+  ::osg::ref_ptr<game::platform::osg::OsgInputHandler>
+    osgInputHandler =
+      new game::platform::osg::OsgInputHandler(
+        inputHandler,
+        player.getId(),
+
+        // Mouse capture callback.
+        [&renderer](const bool captured) {
+          renderer.setMouseCaptured(captured);
+        },
+
+        // Fullscreen callback.
+        [&renderer]() {
+          renderer.toggleFullscreen();
+        }
+      );
 
   renderer.addEventHandler(osgInputHandler);
 
-  renderer.setFollowTarget(player.getId());
+  // renderer.setFollowTarget(player.getId());
 
   game::core::RevisionMap rendererRevisions;
 

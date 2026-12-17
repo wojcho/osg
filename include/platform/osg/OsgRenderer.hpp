@@ -1,4 +1,3 @@
-
 #pragma once
 
 #include <memory>
@@ -7,6 +6,7 @@
 #include <osg/MatrixTransform>
 #include <osg/ref_ptr>
 #include <osgGA/GUIEventHandler>
+#include <osgViewer/GraphicsWindow>
 #include <osgViewer/Viewer>
 #include <unordered_map>
 #include <vector>
@@ -35,6 +35,11 @@ class OsgRenderer final : public game::render::Renderer {
   // During following, the model of the entity is hidden.
   void setFollowTarget(game::core::EntityId entityId);
 
+  // Window and cursor management.
+  void setMouseCaptured(bool captured);
+  void toggleFullscreen();
+  void setFullscreen(bool fullscreen);
+
   void renderFrame() override;
   bool isDone() const noexcept override;
 
@@ -61,6 +66,8 @@ class OsgRenderer final : public game::render::Renderer {
   ::osg::ref_ptr<::osg::Group> sceneRoot;
   ::osgViewer::Viewer viewer;
 
+  ::osg::ref_ptr<osgViewer::GraphicsWindow> graphicsWindow;
+
   std::unordered_map<
     game::core::EntityId, ::osg::ref_ptr<::osg::MatrixTransform>
   > entityNodes;
@@ -70,6 +77,14 @@ class OsgRenderer final : public game::render::Renderer {
   > lookDirectionNodes;
 
   std::optional<game::core::EntityId> followTarget;
+
+  bool mouseCaptured = false;
+  bool fullscreen = false;
+
+  int windowedX = 100;
+  int windowedY = 100;
+  int windowedWidth = 1280;
+  int windowedHeight = 720;
 };
 
 }  // namespace game::platform::osg

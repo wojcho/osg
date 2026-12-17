@@ -1,8 +1,8 @@
-
 #include "platform/osg/OsgRenderer.hpp"
 
 #include <osg/Geode>
 #include <osg/Geometry>
+#include <osg/GraphicsContext>
 #include <osg/LineWidth>
 #include <osg/Matrix>
 #include <osg/Quat>
@@ -17,7 +17,6 @@ namespace game::platform::osg {
 namespace {
 
 constexpr float PLAYER_EYE_HEIGHT = 0.6f;
-constexpr float PLAYER_HALF_HEIGHT = 0.55f;
 constexpr float LOOK_DIRECTION_LENGTH = 1.5f;
 constexpr float LOOK_DIRECTION_ARROW_SIZE = 0.15f;
 
@@ -63,11 +62,33 @@ constexpr float LOOK_DIRECTION_ARROW_SIZE = 0.15f;
 
 }  // namespace
 
-OsgRenderer::OsgRenderer() : sceneRoot(new ::osg::Group) {
+OsgRenderer::OsgRenderer()
+  : sceneRoot(new ::osg::Group) {
+
   viewer.setSceneData(sceneRoot);
-  viewer.setUpViewInWindow(100, 100, 1280, 720);
+
+  // Disable OSG's default Escape = viewer.done() behavior.
+  viewer.setKeyEventSetsDone(0);
+
+  viewer.setUpViewInWindow(
+    windowedX,
+    windowedY,
+    windowedWidth,
+    windowedHeight
+  );
+
+  graphicsWindow =
+    dynamic_cast<osgViewer::GraphicsWindow*>(
+      viewer.getCamera()->getGraphicsContext()
+    );
+
+  if (graphicsWindow.valid()) {
+    graphicsWindow->useCursor(true);
+  }
+
   viewer.getCamera()->setViewMatrixAsLookAt(
-    ::osg::Vec3(7.0f, -9.0f, 7.0f), ::osg::Vec3(0.0f, 0.0f, 0.0f),
+    ::osg::Vec3(7.0f, -9.0f, 7.0f),
+    ::osg::Vec3(0.0f, 0.0f, 0.0f),
     ::osg::Vec3(0.0f, 0.0f, 1.0f)
   );
 }
@@ -147,6 +168,105 @@ void OsgRenderer::addEventHandler(::osgGA::GUIEventHandler* handler) {
   if (handler != nullptr) {
     viewer.addEventHandler(handler);
   }
+}
+
+void OsgRenderer::setMouseCaptured(const bool captured) {
+  if (mouseCaptured == captured) {
+    return;
+  }
+
+  mouseCaptured = captured;
+
+  if (!graphicsWindow.valid()) {
+    return;
+  }
+
+  // Hide the cursor while captured.
+  graphicsWindow->useCursor(!captured);
+
+  if (captured) {
+    graphicsWindow->grabFocus();
+
+    int x = 0;
+    int y = 0;
+    int width = 0;
+    int height = 0;
+
+    graphicsWindow->getWindowRectangle(x, y, width, height);
+
+    graphicsWindow->requestWarpPointer(
+      static_cast<float>(width) * 0.5f,
+      static_cast<float>(height) * 0.5f
+    );
+  }
+}
+
+void OsgRenderer::toggleFullscreen() {
+  setFullscreen(!fullscreen);
+}
+
+void OsgRenderer::setFullscreen(const bool enabled) {
+  if (fullscreen == enabled || !graphicsWindow.valid()) {
+    return;
+  }
+
+  auto* wsi =
+    ::osg::GraphicsContext::getWindowingSystemInterface();
+
+  if (wsi == nullptr) {
+    return;
+  }
+
+  unsigned int screenWidth = 0;
+  unsigned int screenHeight = 0;
+
+  wsi->getScreenResolution(
+    *graphicsWindow->getTraits(),
+    screenWidth,
+    screenHeight
+  );
+
+  if (screenWidth == 0 || screenHeight == 0) {
+    return;
+  }
+
+  if (enabled) {
+    // Remember the current window geometry.
+    graphicsWindow->getWindowRectangle(
+      windowedX,
+      windowedY,
+      windowedWidth,
+      windowedHeight
+    );
+
+    graphicsWindow->setWindowDecoration(false);
+
+    graphicsWindow->setWindowRectangle(
+      0,
+      0,
+      static_cast<int>(screenWidth),
+      static_cast<int>(screenHeight)
+    );
+  } else {
+    // Restore the previous window geometry.
+    graphicsWindow->setWindowRectangle(
+      windowedX,
+      windowedY,
+      windowedWidth,
+      windowedHeight
+    );
+
+    // Restore window decorations.
+    graphicsWindow->setWindowDecoration(true);
+  }
+
+  fullscreen = enabled;
+
+  graphicsWindow->grabFocus();
+  graphicsWindow->raiseWindow();
+
+  // Keep the cursor state consistent after changing window mode.
+  graphicsWindow->useCursor(!mouseCaptured);
 }
 
 void OsgRenderer::renderFrame() {
