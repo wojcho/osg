@@ -194,9 +194,7 @@ TEST(OsgInputHandlerTest, MouseMovementProducesRelativeLookInput) {
   OsgInputHandler osgInputHandler(inputHandler, 7, 0.01f);
   osgViewer::Viewer viewer;
 
-  sendMouse(
-    osgInputHandler, viewer, osgGA::GUIEventAdapter::MOVE, 100.0f, 100.0f
-  );
+  sendMouse(osgInputHandler, viewer, osgGA::GUIEventAdapter::MOVE, 100.0f, 100.0f);
   EXPECT_TRUE(sendMouse(
     osgInputHandler, viewer, osgGA::GUIEventAdapter::DRAG, 110.0f, 120.0f
   ));
@@ -212,15 +210,9 @@ TEST(OsgInputHandlerTest, MouseMovementAccumulatesAcrossEvents) {
   OsgInputHandler osgInputHandler(inputHandler, 7, 0.01f);
   osgViewer::Viewer viewer;
 
-  sendMouse(
-    osgInputHandler, viewer, osgGA::GUIEventAdapter::MOVE, 10.0f, 10.0f
-  );
-  sendMouse(
-    osgInputHandler, viewer, osgGA::GUIEventAdapter::MOVE, 12.0f, 14.0f
-  );
-  sendMouse(
-    osgInputHandler, viewer, osgGA::GUIEventAdapter::MOVE, 17.0f, 11.0f
-  );
+  sendMouse(osgInputHandler, viewer, osgGA::GUIEventAdapter::MOVE, 10.0f, 10.0f);
+  sendMouse(osgInputHandler, viewer, osgGA::GUIEventAdapter::MOVE, 12.0f, 14.0f);
+  sendMouse(osgInputHandler, viewer, osgGA::GUIEventAdapter::MOVE, 17.0f, 11.0f);
 
   const auto lookInput = inputHandler.consumeLookInput(7);
   ASSERT_TRUE(lookInput.has_value());

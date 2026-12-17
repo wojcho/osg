@@ -11,8 +11,7 @@ OsgInputHandler::OsgInputHandler(
   const game::core::EntityId newTargetPlayer,
   const float newMouseSensitivity
 )
-  : inputHandler(newInputHandler),
-    targetPlayer(newTargetPlayer),
+  : inputHandler(newInputHandler), targetPlayer(newTargetPlayer),
     mouseSensitivity(newMouseSensitivity) {
 }
 
@@ -106,7 +105,9 @@ OsgInputHandler::KeyBinding OsgInputHandler::getKeyBinding(
   }
 }
 
-bool OsgInputHandler::handleMouseMovement(const osgGA::GUIEventAdapter& event) {
+bool OsgInputHandler::handleMouseMovement(
+  const osgGA::GUIEventAdapter& event
+) {
   const float mouseX = event.getX();
   const float mouseY = event.getY();
 
@@ -125,11 +126,9 @@ bool OsgInputHandler::handleMouseMovement(const osgGA::GUIEventAdapter& event) {
   if (deltaX != 0.0f || deltaY != 0.0f) {
     // OSG's window coordinates increase upward. The engine defines positive
     // yaw as left and positive pitch as down.
-    inputHandler.apply(
-      game::input::LookInput{
-        targetPlayer, -deltaX * mouseSensitivity, -deltaY * mouseSensitivity
-      }
-    );
+    inputHandler.apply(game::input::LookInput{
+      targetPlayer, -deltaX * mouseSensitivity, -deltaY * mouseSensitivity
+    });
   }
 
   return true;

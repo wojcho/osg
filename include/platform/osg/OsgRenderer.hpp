@@ -1,3 +1,4 @@
+
 #pragma once
 
 #include <memory>
@@ -11,6 +12,10 @@
 #include <vector>
 
 #include "render/Renderer.hpp"
+
+namespace game::snapshot {
+struct PlayerSnapshot;
+}
 
 namespace game::platform::osg {
 
@@ -26,9 +31,9 @@ class OsgRenderer final : public game::render::Renderer {
   // Registers an OSG event handler with the window viewer.
   void addEventHandler(::osgGA::GUIEventHandler* handler);
 
-  // Register a target entity, for the renderer to update the camera to follow,
-  // using transform from snapshot after synchronization. void
-  // setFollowTarget(game::core::EntityId entityId);
+  // Makes the camera follow a player using its synchronized snapshot.
+  // During following, the model of the entity is hidden.
+  void setFollowTarget(game::core::EntityId entityId);
 
   void renderFrame() override;
   bool isDone() const noexcept override;
@@ -38,19 +43,33 @@ class OsgRenderer final : public game::render::Renderer {
     const game::snapshot::EntitySnapshot& snapshot
   ) const;
 
+  ::osg::ref_ptr<::osg::Node> createLookDirection() const;
+
   void updateTransform(
     ::osg::MatrixTransform& node, const game::math::Transform& transform
   ) const;
 
+  void updateCamera(const game::snapshot::PlayerSnapshot& snapshot);
+
+  void updateLookDirection(
+    ::osg::MatrixTransform& node,
+    const game::snapshot::PlayerSnapshot& snapshot
+  ) const;
+
+  void updateVisibility();
+
   ::osg::ref_ptr<::osg::Group> sceneRoot;
   ::osgViewer::Viewer viewer;
-  std::
-    unordered_map<game::core::EntityId, ::osg::ref_ptr<::osg::MatrixTransform>>
-      entityNodes;
 
-  // void updateCamera(const game::math::Transform& transform);
+  std::unordered_map<
+    game::core::EntityId, ::osg::ref_ptr<::osg::MatrixTransform>
+  > entityNodes;
 
-  // std::optional<game::core::EntityId> followTarget;
+  std::unordered_map<
+    game::core::EntityId, ::osg::ref_ptr<::osg::MatrixTransform>
+  > lookDirectionNodes;
+
+  std::optional<game::core::EntityId> followTarget;
 };
 
 }  // namespace game::platform::osg

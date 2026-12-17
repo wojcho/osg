@@ -18,13 +18,16 @@ void Player::move(const game::math::Vector3& inputDirection) noexcept {
   setPosition(getTransform().position + worldDirection);
 }
 
-void Player::rotateLook(const float yawDelta, const float pitchDelta) noexcept {
+void Player::rotateLook(
+  const float yawDelta, const float pitchDelta
+) noexcept {
   game::math::Vector3 rotation = getTransform().rotation;
   rotation.y += yawDelta;
   setRotation(rotation);
 
-  const float updatedPitch =
-    std::clamp(lookPitch + pitchDelta, -MAX_LOOK_PITCH, MAX_LOOK_PITCH);
+  const float updatedPitch = std::clamp(
+    lookPitch + pitchDelta, -MAX_LOOK_PITCH, MAX_LOOK_PITCH
+  );
   if (lookPitch != updatedPitch) {
     lookPitch = updatedPitch;
     markChanged();

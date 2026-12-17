@@ -27,7 +27,7 @@ int main() {
 
   renderer.addEventHandler(osgInputHandler);
 
-  // renderer.setFollowTarget(player.getId());
+  renderer.setFollowTarget(player.getId());
 
   game::core::RevisionMap rendererRevisions;
 
