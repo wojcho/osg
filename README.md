@@ -13,7 +13,7 @@
 - [x] First person camera
 - [x] Fixed tickrate
 - [x] Collision mathematics and algorithms
-- [ ] Worldspawn
+- [x] Worldspawn
 - [ ] Movement
 - [ ] Models
 - [ ] Entity collision

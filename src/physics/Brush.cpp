@@ -4,6 +4,7 @@
 #include <cmath>
 #include <cstddef>
 #include <stdexcept>
+#include <utility>
 
 namespace game::physics {
 namespace {
@@ -124,6 +125,7 @@ Brush::Brush(const std::vector<Plane>& faces) {
     };
   }
 
+  buildFaces(vertices);  // Must run before bevels are added.
   addBevels(vertices);
 }
 
@@ -150,8 +152,54 @@ const std::vector<Plane>& Brush::getPlanes() const noexcept {
   return planes;
 }
 
+const std::vector<Polygon>& Brush::getFaces() const noexcept {
+  return polygons;
+}
+
 const Aabb& Brush::getBounds() const noexcept {
   return bounds;
+}
+
+void Brush::buildFaces(const std::vector<Vector3>& vertices) {
+  for (const Plane& plane : planes) {
+    const bool repeated = std::any_of(
+      polygons.begin(), polygons.end(), [&](const Polygon& face) {
+        return face.normal.dot(plane.normal) > 1.0f - 1e-6f &&
+               std::abs(plane.signedDistance(face.vertices.front())) <=
+                 TOLERANCE;
+      }
+    );
+    if (repeated) {
+      continue;
+    }
+
+    Polygon face{{}, plane.normal};
+    Vector3 center;
+    for (const Vector3& vertex : vertices) {
+      if (std::abs(plane.signedDistance(vertex)) <= TOLERANCE) {
+        face.vertices.push_back(vertex);
+        center += vertex;
+      }
+    }
+    // A redundant plane touches the solid in at most an edge.
+    if (face.vertices.size() < 3) {
+      continue;
+    }
+    center = center * (1.0f / static_cast<float>(face.vertices.size()));
+
+    // Order the corners by angle around the face center.
+    const Vector3 u = (face.vertices.front() - center).normalized();
+    const Vector3 v = plane.normal.cross(u);
+    const auto angle = [&](const Vector3& point) {
+      return std::atan2((point - center).dot(v), (point - center).dot(u));
+    };
+    std::sort(
+      face.vertices.begin(), face.vertices.end(),
+      [&](const Vector3& a, const Vector3& b) { return angle(a) < angle(b); }
+    );
+
+    polygons.push_back(std::move(face));
+  }
 }
 
 // Sweeping a box against a brush is the same as sweeping a point against the

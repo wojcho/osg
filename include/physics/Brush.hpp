@@ -5,6 +5,7 @@
 #include "math/Vector3.hpp"
 #include "physics/Aabb.hpp"
 #include "physics/Plane.hpp"
+#include "physics/Polygon.hpp"
 
 namespace game::physics {
 
@@ -26,13 +27,18 @@ class Brush {
   // The faces followed by the bevel planes used for box sweeps.
   const std::vector<Plane>& getPlanes() const noexcept;
 
+  // The visible surface, without bevels.
+  const std::vector<Polygon>& getFaces() const noexcept;
+
   const Aabb& getBounds() const noexcept;
 
  private:
+  void buildFaces(const std::vector<game::math::Vector3>& vertices);
   void addBevels(const std::vector<game::math::Vector3>& vertices);
   void addPlaneIfNew(const Plane& plane);
 
   std::vector<Plane> planes;
+  std::vector<Polygon> polygons;
   Aabb bounds;
 };
 

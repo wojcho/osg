@@ -12,9 +12,11 @@
 
 #include "core/Player.hpp"
 #include "platform/osg/OsgConversions.hpp"
+#include "platform/osg/OsgGeometry.hpp"
 #include "platform/osg/OsgInputHandler.hpp"
 #include "snapshot/BoxSnapshot.hpp"
 #include "snapshot/PlayerSnapshot.hpp"
+#include "snapshot/WorldspawnSnapshot.hpp"
 
 namespace game::platform::osg {
 namespace {
@@ -118,11 +120,18 @@ void OsgRenderer::synchronize(
         new ::osg::MatrixTransform;
 
       transformNode->addChild(createVisual(*snapshot));
-      updateTransform(*transformNode, snapshot->transform);
+      // Level faces are already in world space, so that node stays identity.
+      if (dynamic_cast<const game::snapshot::WorldspawnSnapshot*>(
+            snapshot.get()
+          ) == nullptr) {
+        updateTransform(*transformNode, snapshot->transform);
+      }
 
       sceneRoot->addChild(transformNode);
       entityNodes.emplace(snapshot->id, transformNode);
-    } else {
+    } else if (dynamic_cast<const game::snapshot::WorldspawnSnapshot*>(
+                 snapshot.get()
+               ) == nullptr) {
       updateTransform(*nodeIt->second, snapshot->transform);
     }
 
@@ -303,6 +312,13 @@ bool OsgRenderer::isDone() const noexcept {
   if (const auto* box =
         dynamic_cast<const game::snapshot::BoxSnapshot*>(&snapshot)) {
     return createBox(box->dimensions);
+  }
+
+  if (const auto* level =
+        dynamic_cast<const game::snapshot::WorldspawnSnapshot*>(&snapshot)) {
+    ::osg::ref_ptr<::osg::Geode> geode = new ::osg::Geode;
+    geode->addDrawable(createFaceGeometry(level->faces));
+    return geode;
   }
 
   if (dynamic_cast<const game::snapshot::PlayerSnapshot*>(&snapshot) !=

@@ -52,3 +52,26 @@ TEST(BrushTest, RejectsInvalidInput) {
   faces[0].normal = {0, 0, 0};
   EXPECT_THROW(Brush{faces}, std::invalid_argument);
 }
+
+TEST(BrushTest, FacesWindAroundTheirNormals) {
+  for (const Brush& brush :
+       {Brush(wedge()), Brush::box({1, 2, 3}, {2, 4, 6}, {0.3f, 0.6f, 0.9f})}) {
+    for (const auto& face : brush.getFaces()) {
+      const auto& v = face.vertices;
+      for (std::size_t i = 0; i < v.size(); ++i) {
+        const Vector3 a = v[(i + 1) % v.size()] - v[i];
+        const Vector3 b = v[(i + 2) % v.size()] - v[(i + 1) % v.size()];
+        EXPECT_GT(a.cross(b).dot(face.normal), 0.0f);
+      }
+    }
+  }
+}
+
+TEST(BrushTest, FacesExcludeBevelsAndUnusedPlanes) {
+  EXPECT_EQ(Brush(wedge()).getFaces().size(), 5U);
+
+  auto faces = wedge();
+  faces.push_back(faces[0]);       // Repeated.
+  faces.push_back({{1, 0, 0}, 5});  // Never touches the solid.
+  EXPECT_EQ(Brush(faces).getFaces().size(), 5U);
+}

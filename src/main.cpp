@@ -7,9 +7,11 @@
 #include "platform/osg/OsgRenderer.hpp"
 #include "simulation/FixedTimestep.hpp"
 #include "simulation/GameSimulation.hpp"
+#include "simulation/TestLevel.hpp"
 
 int main() {
   game::core::World world;
+  game::simulation::loadTestLevel(world);
 
   auto& player = world.createEntity<game::core::Player>();
 
