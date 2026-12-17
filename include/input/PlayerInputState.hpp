@@ -10,6 +10,8 @@ namespace game::input {
 // Current input state consumed by the game simulation.
 struct PlayerInputState {
   game::math::Vector3 movementDirection;
+  float yawDelta = 0.0f;
+  float pitchDelta = 0.0f;
   std::unordered_set<Action> activeActions;
 };
 

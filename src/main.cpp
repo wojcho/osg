@@ -43,6 +43,11 @@ int main() {
     previousFrameTime = currentFrameTime;
     const float deltaSeconds = std::min(elapsed.count(), maxFrameDelta);
 
+    const auto lookInput = inputHandler.consumeLookInput(player.getId());
+    if (lookInput.has_value()) {
+      player.rotateLook(lookInput->yawDelta, lookInput->pitchDelta);
+    }
+
     // Input directions are intent vectors. Normalize them here so diagonal
     // movement is not faster, then scale by speed and elapsed frame time.
     const auto playerInput = inputHandler.getState(player.getId());

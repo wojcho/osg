@@ -78,9 +78,9 @@ void OsgRenderer::synchronize(
       updateTransform(*nodeIt->second, snapshot->transform);
     }
 
-    if (followTarget.has_value() && snapshot->id == *followTarget) {
-      updateCamera(snapshot->transform);
-    }
+    // if (followTarget.has_value() && snapshot->id == *followTarget) {
+    //   updateCamera(snapshot->transform);
+    // }
   }
 
   for (const game::core::EntityId id : removed) {
@@ -141,27 +141,29 @@ void OsgRenderer::updateTransform(
   );
 }
 
-void OsgRenderer::setFollowTarget(game::core::EntityId entityId) {
-  followTarget = entityId;
-}
+// void OsgRenderer::setFollowTarget(game::core::EntityId entityId) {
+//   followTarget = entityId;
+// }
 
-void OsgRenderer::updateCamera(const game::math::Transform& transform) {
-  constexpr float eyeHeight = 0.6f;
+// void OsgRenderer::updateCamera(const game::math::Transform& transform) {
+//   constexpr float eyeHeight = 0.6f;
 
-  const ::osg::Vec3 position =
-    toOsg(transform.position) + ::osg::Vec3(0.0f, 0.0f, eyeHeight);
+//   const ::osg::Vec3 position =
+//     toOsg(transform.position) + ::osg::Vec3(0.0f, 0.0f, eyeHeight);
 
-  const ::osg::Quat roll(transform.rotation.z, ::osg::Vec3(0.0f, 1.0f, 0.0f));
-  const ::osg::Quat pitch(-transform.rotation.x, ::osg::Vec3(1.0f, 0.0f, 0.0f));
-  const ::osg::Quat yaw(transform.rotation.y, ::osg::Vec3(0.0f, 0.0f, 1.0f));
+//   const ::osg::Quat roll(transform.rotation.z, ::osg::Vec3(0.0f, 1.0f,
+//   0.0f)); const ::osg::Quat pitch(-transform.rotation.x, ::osg::Vec3(1.0f,
+//   0.0f, 0.0f)); const ::osg::Quat yaw(transform.rotation.y, ::osg::Vec3(0.0f,
+//   0.0f, 1.0f));
 
-  const ::osg::Quat rotation = yaw * pitch * roll;
+//   const ::osg::Quat rotation = yaw * pitch * roll;
 
-  // OSG camera looks along its local -Z axis.
-  const ::osg::Vec3 forward = rotation * ::osg::Vec3(0.0f, 1.0f, 0.0f);
-  const ::osg::Vec3 up = rotation * ::osg::Vec3(0.0f, 0.0f, 1.0f);
+//   // OSG camera looks along its local -Z axis.
+//   const ::osg::Vec3 forward = rotation * ::osg::Vec3(0.0f, 1.0f, 0.0f);
+//   const ::osg::Vec3 up = rotation * ::osg::Vec3(0.0f, 0.0f, 1.0f);
 
-  viewer.getCamera()->setViewMatrixAsLookAt(position, position + forward, up);
-}
+//   viewer.getCamera()->setViewMatrixAsLookAt(position, position + forward,
+//   up);
+// }
 
 }  // namespace game::platform::osg

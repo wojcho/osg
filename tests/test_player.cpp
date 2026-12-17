@@ -77,32 +77,62 @@ TEST(PlayerTest, MovementRespectsPlayerYaw) {
   EXPECT_NEAR(player.getTransform().position.z, 0.0f, 1e-6f);
 }
 
-TEST(PlayerTest, MovementRespectsPlayerPitch) {
+TEST(PlayerTest, MovementIsUnaffectedByLookPitch) {
   Player player;
 
-  player.setRotation(Vector3(HALF_PI, 0.0f, 0.0f));
-
+  player.rotateLook(0.0f, HALF_PI / 2.0f);
   player.move(Vector3::forward());
 
   EXPECT_NEAR(player.getTransform().position.x, 0.0f, 1e-6f);
-
-  EXPECT_NEAR(player.getTransform().position.y, 0.0f, 1e-6f);
-
-  EXPECT_NEAR(player.getTransform().position.z, -1.0f, 1e-6f);
+  EXPECT_NEAR(player.getTransform().position.y, 1.0f, 1e-6f);
+  EXPECT_NEAR(player.getTransform().position.z, 0.0f, 1e-6f);
 }
 
-TEST(PlayerTest, MovementRespectsPlayerRoll) {
+TEST(PlayerTest, MovementUsesBodyYawButNotRoll) {
+  Player player;
+  player.setRotation(Vector3(0.0f, HALF_PI, HALF_PI));
+
+  player.move(Vector3::forward());
+
+  EXPECT_NEAR(player.getTransform().position.x, -1.0f, 1e-6f);
+  EXPECT_NEAR(player.getTransform().position.y, 0.0f, 1e-6f);
+  EXPECT_NEAR(player.getTransform().position.z, 0.0f, 1e-6f);
+}
+
+TEST(PlayerTest, RotateLookChangesYawAndPitchIndependently) {
   Player player;
 
-  player.setRotation(Vector3(0.0f, 0.0f, HALF_PI));
+  player.rotateLook(0.25f, -0.5f);
 
-  player.move(Vector3::right());
+  EXPECT_FLOAT_EQ(player.getTransform().rotation.y, 0.25f);
+  EXPECT_FLOAT_EQ(player.getLookPitch(), -0.5f);
+  EXPECT_FLOAT_EQ(player.getTransform().rotation.x, 0.0f);
+}
 
-  EXPECT_NEAR(player.getTransform().position.x, 0.0f, 1e-6f);
+TEST(PlayerTest, LookPitchIsClamped) {
+  Player player;
 
-  EXPECT_NEAR(player.getTransform().position.y, 0.0f, 1e-6f);
+  player.rotateLook(0.0f, 100.0f);
+  EXPECT_LT(player.getLookPitch(), HALF_PI);
+  EXPECT_GT(player.getLookPitch(), 0.0f);
 
-  EXPECT_NEAR(player.getTransform().position.z, -1.0f, 1e-6f);
+  player.rotateLook(0.0f, -200.0f);
+  EXPECT_GT(player.getLookPitch(), -HALF_PI);
+  EXPECT_LT(player.getLookPitch(), 0.0f);
+}
+
+TEST(PlayerTest, LookRotationChangesSnapshotRevisionAndPitch) {
+  Player player;
+  const auto previousRevision = player.getRevision();
+
+  player.rotateLook(0.0f, 0.3f);
+
+  EXPECT_GT(player.getRevision(), previousRevision);
+  const auto snapshot = player.createSnapshot();
+  const auto* playerSnapshot =
+    dynamic_cast<const game::snapshot::PlayerSnapshot*>(snapshot.get());
+  ASSERT_NE(playerSnapshot, nullptr);
+  EXPECT_FLOAT_EQ(playerSnapshot->lookPitch, 0.3f);
 }
 
 TEST(PlayerTest, MovementPreservesInputMagnitude) {

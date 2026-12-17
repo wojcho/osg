@@ -2,6 +2,7 @@
 
 #include "input/InputCommand.hpp"
 #include "input/InputHandler.hpp"
+#include "input/LookInput.hpp"
 #include "input/MovementInput.hpp"
 
 using game::core::EntityId;
@@ -84,4 +85,48 @@ TEST(InputHandlerTest, IgnoresInvalidZeroPlayerId) {
   inputHandler.apply(MovementInput{EntityId{0}, Vector3(0.0f, 1.0f, 0.0f)});
 
   EXPECT_FALSE(inputHandler.getState(0).has_value());
+}
+
+TEST(InputHandlerTest, LookInputAccumulatesUntilConsumed) {
+  InputHandler inputHandler;
+
+  inputHandler.apply(game::input::LookInput{42, 0.1f, -0.2f});
+  inputHandler.apply(game::input::LookInput{42, 0.3f, 0.4f});
+
+  const auto state = inputHandler.getState(42);
+  ASSERT_TRUE(state.has_value());
+  EXPECT_FLOAT_EQ(state->yawDelta, 0.4f);
+  EXPECT_FLOAT_EQ(state->pitchDelta, 0.2f);
+
+  const auto consumed = inputHandler.consumeLookInput(42);
+  ASSERT_TRUE(consumed.has_value());
+  EXPECT_EQ(consumed->targetPlayer, 42U);
+  EXPECT_FLOAT_EQ(consumed->yawDelta, 0.4f);
+  EXPECT_FLOAT_EQ(consumed->pitchDelta, 0.2f);
+
+  const auto resetState = inputHandler.getState(42);
+  ASSERT_TRUE(resetState.has_value());
+  EXPECT_FLOAT_EQ(resetState->yawDelta, 0.0f);
+  EXPECT_FLOAT_EQ(resetState->pitchDelta, 0.0f);
+}
+
+TEST(InputHandlerTest, ConsumingLookInputForUnknownPlayerReturnsNullopt) {
+  InputHandler inputHandler;
+
+  EXPECT_FALSE(inputHandler.consumeLookInput(42).has_value());
+}
+
+TEST(InputHandlerTest, LookInputIsIndependentBetweenPlayers) {
+  InputHandler inputHandler;
+  inputHandler.apply(game::input::LookInput{1, 0.1f, 0.2f});
+  inputHandler.apply(game::input::LookInput{2, -0.3f, -0.4f});
+
+  const auto first = inputHandler.consumeLookInput(1);
+  const auto second = inputHandler.consumeLookInput(2);
+  ASSERT_TRUE(first.has_value());
+  ASSERT_TRUE(second.has_value());
+  EXPECT_FLOAT_EQ(first->yawDelta, 0.1f);
+  EXPECT_FLOAT_EQ(first->pitchDelta, 0.2f);
+  EXPECT_FLOAT_EQ(second->yawDelta, -0.3f);
+  EXPECT_FLOAT_EQ(second->pitchDelta, -0.4f);
 }

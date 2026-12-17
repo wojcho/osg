@@ -1,15 +1,19 @@
 #include "platform/osg/OsgInputHandler.hpp"
 
 #include "input/InputCommand.hpp"
+#include "input/LookInput.hpp"
 #include "input/MovementInput.hpp"
 
 namespace game::platform::osg {
 
 OsgInputHandler::OsgInputHandler(
   game::input::InputHandler& newInputHandler,
-  const game::core::EntityId newTargetPlayer
+  const game::core::EntityId newTargetPlayer,
+  const float newMouseSensitivity
 )
-  : inputHandler(newInputHandler), targetPlayer(newTargetPlayer) {
+  : inputHandler(newInputHandler),
+    targetPlayer(newTargetPlayer),
+    mouseSensitivity(newMouseSensitivity) {
 }
 
 bool OsgInputHandler::handle(
@@ -17,6 +21,11 @@ bool OsgInputHandler::handle(
   osgGA::GUIActionAdapter& /*actionAdapter*/
 ) {
   const osgGA::GUIEventAdapter::EventType eventType = event.getEventType();
+
+  if (eventType == osgGA::GUIEventAdapter::MOVE ||
+      eventType == osgGA::GUIEventAdapter::DRAG) {
+    return handleMouseMovement(event);
+  }
 
   if (eventType != osgGA::GUIEventAdapter::KEYDOWN &&
       eventType != osgGA::GUIEventAdapter::KEYUP) {
@@ -95,6 +104,35 @@ OsgInputHandler::KeyBinding OsgInputHandler::getKeyBinding(
     default:
       return KeyBinding::Unmapped;
   }
+}
+
+bool OsgInputHandler::handleMouseMovement(const osgGA::GUIEventAdapter& event) {
+  const float mouseX = event.getX();
+  const float mouseY = event.getY();
+
+  if (!hasPreviousMousePosition) {
+    previousMouseX = mouseX;
+    previousMouseY = mouseY;
+    hasPreviousMousePosition = true;
+    return true;
+  }
+
+  const float deltaX = mouseX - previousMouseX;
+  const float deltaY = mouseY - previousMouseY;
+  previousMouseX = mouseX;
+  previousMouseY = mouseY;
+
+  if (deltaX != 0.0f || deltaY != 0.0f) {
+    // OSG's window coordinates increase upward. The engine defines positive
+    // yaw as left and positive pitch as down.
+    inputHandler.apply(
+      game::input::LookInput{
+        targetPlayer, -deltaX * mouseSensitivity, -deltaY * mouseSensitivity
+      }
+    );
+  }
+
+  return true;
 }
 
 void OsgInputHandler::updateMovementInput() {

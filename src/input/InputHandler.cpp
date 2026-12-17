@@ -25,6 +25,16 @@ void InputHandler::apply(const MovementInput& movementInput) {
     movementInput.direction;
 }
 
+void InputHandler::apply(const LookInput& lookInput) {
+  if (lookInput.targetPlayer == 0) {
+    return;
+  }
+
+  PlayerInputState& state = playerStates[lookInput.targetPlayer];
+  state.yawDelta += lookInput.yawDelta;
+  state.pitchDelta += lookInput.pitchDelta;
+}
+
 std::optional<PlayerInputState> InputHandler::getState(
   const game::core::EntityId playerId
 ) const {
@@ -35,6 +45,21 @@ std::optional<PlayerInputState> InputHandler::getState(
   }
 
   return it->second;
+}
+
+std::optional<LookInput> InputHandler::consumeLookInput(
+  const game::core::EntityId playerId
+) noexcept {
+  const auto it = playerStates.find(playerId);
+  if (it == playerStates.end()) {
+    return std::nullopt;
+  }
+
+  PlayerInputState& state = it->second;
+  const LookInput result{playerId, state.yawDelta, state.pitchDelta};
+  state.yawDelta = 0.0f;
+  state.pitchDelta = 0.0f;
+  return result;
 }
 
 void InputHandler::removePlayer(const game::core::EntityId playerId) noexcept {

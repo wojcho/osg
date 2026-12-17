@@ -32,10 +32,11 @@ class Entity {
   void setRotation(const game::math::Vector3& rotation) noexcept;
   void setScale(const game::math::Vector3& scale) noexcept;
 
+ protected:
+  void markChanged() noexcept;
+
  private:
   friend class World;
-
-  void markChanged() noexcept;
 
   EntityId id = 0;
   RevisionId revision = 0;
