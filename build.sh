@@ -20,7 +20,7 @@ CXXFLAGS=(
 OSG_PKG="${OSG_PKG:-openscenegraph}"
 
 # Everything outside platform/osg and main.cpp. Must build without OSG.
-CORE_DIRS=(math core input snapshot simulation)
+CORE_DIRS=(math core input physics snapshot simulation)
 CORE_LIB="$BUILD/libgame-core.a"
 
 mkdir -p "$BUILD"

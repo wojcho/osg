@@ -11,8 +11,8 @@
 - [x] Player camera, flat world with a box
 - [x] Player look direction, mouse movement
 - [x] First person camera
-- [ ] Fixed tickrate
-- [ ] Collision mathematics and algorithms
+- [x] Fixed tickrate
+- [x] Collision mathematics and algorithms
 - [ ] Worldspawn
 - [ ] Movement
 - [ ] Models
