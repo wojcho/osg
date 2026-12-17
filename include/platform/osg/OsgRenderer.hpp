@@ -11,6 +11,7 @@
 #include <unordered_map>
 #include <vector>
 
+#include "input/InputHandler.hpp"
 #include "render/Renderer.hpp"
 
 namespace game::snapshot {
@@ -30,6 +31,12 @@ class OsgRenderer final : public game::render::Renderer {
 
   // Registers an OSG event handler with the window viewer.
   void addEventHandler(::osgGA::GUIEventHandler* handler);
+
+  // Routes this window's keyboard and mouse to the given player. The input
+  // handler and this renderer must outlive the event processing.
+  void attachInput(
+    game::input::InputHandler& inputHandler, game::core::EntityId player
+  );
 
   // Makes the camera follow a player using its synchronized snapshot.
   // During following, the model of the entity is hidden.

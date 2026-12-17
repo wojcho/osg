@@ -13,6 +13,8 @@ struct PlayerInputState {
   float yawDelta = 0.0f;
   float pitchDelta = 0.0f;
   std::unordered_set<Action> activeActions;
+  // Presses not yet seen by the simulation.
+  std::unordered_set<Action> latchedActions;
 };
 
 }  // namespace game::input

@@ -35,6 +35,11 @@ class World {
   Entity* getEntity(EntityId id) noexcept;
   const Entity* getEntity(EntityId id) const noexcept;
 
+  // Calls function(T&) for every entity of type T, in no particular order.
+  // The function must not add or remove entities.
+  template <typename T, typename Function>
+  void forEach(Function&& function);
+
   bool removeEntity(EntityId id) noexcept;
 
   std::size_t getEntityCount() const noexcept;
@@ -67,6 +72,15 @@ T& World::createEntity(Args&&... args) {
   entities.emplace(reference.getId(), std::move(entity));
 
   return reference;
+}
+
+template <typename T, typename Function>
+void World::forEach(Function&& function) {
+  for (auto& entry : entities) {
+    if (auto* entity = dynamic_cast<T*>(entry.second.get())) {
+      function(*entity);
+    }
+  }
 }
 
 }  // namespace game::core

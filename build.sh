@@ -19,29 +19,70 @@ CXXFLAGS=(
 
 OSG_PKG="${OSG_PKG:-openscenegraph}"
 
+# Everything outside platform/osg and main.cpp. Must build without OSG.
+CORE_DIRS=(math core input snapshot simulation)
+CORE_LIB="$BUILD/libgame-core.a"
+
 mkdir -p "$BUILD"
-
-if ! pkg-config --exists "$OSG_PKG"; then
-    echo "ERROR: pkg-config module '$OSG_PKG' not found."
-    exit 1
-fi
-
-OSG_CFLAGS=($(pkg-config --cflags "$OSG_PKG"))
-OSG_LIBS=($(pkg-config --libs "$OSG_PKG"))
 
 find_sources() {
     find "$@" -type f -name '*.cpp' -print0 | sort -z
 }
 
+load_osg_flags() {
+    if ! pkg-config --exists "$OSG_PKG"; then
+        echo "ERROR: pkg-config module '$OSG_PKG' not found."
+        exit 1
+    fi
+
+    OSG_CFLAGS=($(pkg-config --cflags "$OSG_PKG"))
+    OSG_LIBS=($(pkg-config --libs "$OSG_PKG"))
+}
+
+# The compiler alone would not catch this when OSG is in /usr/include.
+check_separation() {
+    if grep -rnE '#include [<"](osg|platform/)' \
+        "$ROOT/include" "$ROOT/src" \
+        --exclude=main.cpp --exclude-dir=platform; then
+        echo "ERROR: core code must not include OSG or platform headers."
+        exit 1
+    fi
+}
+
+build_core() {
+    echo "==> Building core library"
+    check_separation
+
+    local objects=()
+    local source object
+    rm -rf -- "$BUILD/obj"
+
+    for dir in "${CORE_DIRS[@]}"; do
+        mkdir -p "$BUILD/obj/$dir"
+        while IFS= read -r -d '' source; do
+            object="$BUILD/obj/$dir/$(basename "${source%.cpp}").o"
+            "$CXX" "${CXXFLAGS[@]}" -I"$ROOT/include" -c "$source" -o "$object"
+            objects+=("$object")
+        done < <(find_sources "$ROOT/src/$dir")
+    done
+
+    rm -f -- "$CORE_LIB"
+    ar rcs "$CORE_LIB" "${objects[@]}"
+}
+
 build_app() {
+    build_core
+    load_osg_flags
     echo "==> Building application"
 
-    mapfile -d '' APP_SOURCES < <(find_sources "$ROOT/src")
+    mapfile -d '' PLATFORM_SOURCES < <(find_sources "$ROOT/src/platform/osg")
 
     "$CXX" "${CXXFLAGS[@]}" \
         -I"$ROOT/include" \
         "${OSG_CFLAGS[@]}" \
-        "${APP_SOURCES[@]}" \
+        "$ROOT/src/main.cpp" \
+        "${PLATFORM_SOURCES[@]}" \
+        "$CORE_LIB" \
         -o "$BUILD/osg-experiment" \
         "${OSG_LIBS[@]}"
 }
@@ -51,30 +92,56 @@ run_app() {
     "$BUILD/osg-experiment"
 }
 
-build_tests() {
-    echo "==> Building tests"
+# Core tests need no OSG, which shows that the game can run headless.
+build_core_tests() {
+    build_core
+    echo "==> Building core tests"
 
-    mapfile -d '' TEST_SOURCES < <(find_sources "$ROOT/tests")
-    mapfile -d '' APP_SOURCES < <(find_sources \
-        "$ROOT/src/math" \
-        "$ROOT/src/core" \
-        "$ROOT/src/input" \
-        "$ROOT/src/snapshot" \
-        "$ROOT/src/platform"
+    mapfile -d '' TEST_SOURCES < <(
+        find "$ROOT/tests" -maxdepth 1 -type f -name '*.cpp' -print0 | sort -z
     )
 
     "$CXX" "${CXXFLAGS[@]}" \
         -I"$ROOT/include" \
         "${TEST_SOURCES[@]}" \
-        "${APP_SOURCES[@]}" \
-        -o "$BUILD/tests" \
+        "$CORE_LIB" \
+        -o "$BUILD/core-tests" \
+        -lgtest_main -lgtest -pthread
+}
+
+build_osg_tests() {
+    build_core
+    load_osg_flags
+    echo "==> Building OSG tests"
+
+    mapfile -d '' TEST_SOURCES < <(find_sources "$ROOT/tests/platform/osg")
+    mapfile -d '' PLATFORM_SOURCES < <(find_sources "$ROOT/src/platform/osg")
+
+    "$CXX" "${CXXFLAGS[@]}" \
+        -I"$ROOT/include" \
+        "${OSG_CFLAGS[@]}" \
+        "${TEST_SOURCES[@]}" \
+        "${PLATFORM_SOURCES[@]}" \
+        "$CORE_LIB" \
+        -o "$BUILD/osg-tests" \
         -lgtest_main -lgtest -pthread \
         "${OSG_LIBS[@]}"
 }
 
+build_tests() {
+    build_core_tests
+    build_osg_tests
+}
+
+run_core_tests() {
+    echo "==> Running core tests"
+    "$BUILD/core-tests"
+}
+
 run_tests() {
-    echo "==> Running tests"
-    "$BUILD/tests"
+    run_core_tests
+    echo "==> Running OSG tests"
+    "$BUILD/osg-tests"
 }
 
 format() {
@@ -88,6 +155,7 @@ format() {
 
 lint() {
     echo "==> Running clang-tidy"
+    load_osg_flags
 
     mapfile -d '' SOURCES < <(
         find_sources "$ROOT/src" "$ROOT/tests"
@@ -101,9 +169,7 @@ lint() {
 
 clean() {
     echo "==> Cleaning build directory"
-    rm -f -- "$BUILD/osg-experiment"
-    rm -f -- "$BUILD/tests"
-    rm -d -- "$BUILD"
+    rm -rf -- "$BUILD"
 }
 
 status() {
@@ -162,7 +228,7 @@ status() {
         echo "  [MISSING] Application not built"
     fi
 
-    if [[ -x "$BUILD/tests" ]]; then
+    if [[ -x "$BUILD/core-tests" && -x "$BUILD/osg-tests" ]]; then
         echo "  [OK]      Tests built"
     else
         echo "  [MISSING] Tests not built"
@@ -204,6 +270,10 @@ case "${1:-all}" in # All is default
         build_tests
         run_tests
         ;;
+    run-core-tests)
+        build_core_tests
+        run_core_tests
+        ;;
     format)
         format
         ;;
@@ -220,7 +290,7 @@ case "${1:-all}" in # All is default
         install
         ;;
     *)
-        echo "Usage: $0 {build-all|build-app|run-app|run-tests|format|lint|clean|status|install}"
+        echo "Usage: $0 {build-all|build-app|run-app|run-tests|run-core-tests|format|lint|clean|status|install}"
         exit 1
         ;;
 esac

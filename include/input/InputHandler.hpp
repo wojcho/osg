@@ -2,6 +2,7 @@
 
 #include <optional>
 #include <unordered_map>
+#include <unordered_set>
 
 #include "core/Entity.hpp"
 #include "input/InputCommand.hpp"
@@ -26,6 +27,10 @@ class InputHandler {
   std::optional<LookInput> consumeLookInput(
     game::core::EntityId playerId
   ) noexcept;
+
+  // Returns every action that is held now or was pressed since the previous
+  // call, so a press and release between two ticks is not lost.
+  std::unordered_set<Action> consumeActions(game::core::EntityId playerId);
 
   void removePlayer(game::core::EntityId playerId) noexcept;
 

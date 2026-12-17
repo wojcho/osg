@@ -130,3 +130,22 @@ TEST(InputHandlerTest, LookInputIsIndependentBetweenPlayers) {
   EXPECT_FLOAT_EQ(second->yawDelta, -0.3f);
   EXPECT_FLOAT_EQ(second->pitchDelta, -0.4f);
 }
+
+TEST(InputHandlerTest, TapBetweenTicksIsReportedOnce) {
+  game::input::InputHandler handler;
+  const auto jump = game::input::Action::Jump;
+  handler.apply(game::input::InputCommand{1, jump, true});
+  handler.apply(game::input::InputCommand{1, jump, false});
+
+  EXPECT_EQ(handler.consumeActions(1).count(jump), 1U);
+  EXPECT_EQ(handler.consumeActions(1).count(jump), 0U);
+}
+
+TEST(InputHandlerTest, HeldActionIsReportedEveryTime) {
+  game::input::InputHandler handler;
+  const auto jump = game::input::Action::Jump;
+  handler.apply(game::input::InputCommand{1, jump, true});
+
+  EXPECT_EQ(handler.consumeActions(1).count(jump), 1U);
+  EXPECT_EQ(handler.consumeActions(1).count(jump), 1U);
+}

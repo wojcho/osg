@@ -10,7 +10,10 @@ void InputHandler::apply(const InputCommand& command) {
   PlayerInputState& state = playerStates[command.targetPlayer];
 
   if (command.pressed) {
-    state.activeActions.insert(command.action);
+    // Latch only the press edge, so key repeat does not count as a new press.
+    if (state.activeActions.insert(command.action).second) {
+      state.latchedActions.insert(command.action);
+    }
   } else {
     state.activeActions.erase(command.action);
   }
@@ -59,6 +62,21 @@ std::optional<LookInput> InputHandler::consumeLookInput(
   const LookInput result{playerId, state.yawDelta, state.pitchDelta};
   state.yawDelta = 0.0f;
   state.pitchDelta = 0.0f;
+  return result;
+}
+
+std::unordered_set<Action> InputHandler::consumeActions(
+  const game::core::EntityId playerId
+) {
+  const auto it = playerStates.find(playerId);
+  if (it == playerStates.end()) {
+    return {};
+  }
+
+  PlayerInputState& state = it->second;
+  std::unordered_set<Action> result = state.activeActions;
+  result.insert(state.latchedActions.begin(), state.latchedActions.end());
+  state.latchedActions.clear();
   return result;
 }
 

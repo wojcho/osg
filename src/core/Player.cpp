@@ -40,7 +40,7 @@ float Player::getLookPitch() const noexcept {
 
 std::unique_ptr<game::snapshot::EntitySnapshot> Player::createSnapshot() const {
   return std::make_unique<game::snapshot::PlayerSnapshot>(
-    getId(), getRevision(), getTransform(), lookPitch
+    getId(), getRevision(), getTransform(), lookPitch, EYE_HEIGHT
   );
 }
 

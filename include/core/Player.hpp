@@ -6,6 +6,11 @@ namespace game::core {
 
 class Player : public Entity {
  public:
+  // The player's position is at its feet. Dimensions are in metres.
+  static constexpr float HULL_WIDTH = 0.7f;
+  static constexpr float HULL_HEIGHT = 1.8f;
+  static constexpr float EYE_HEIGHT = 1.5f;
+
   Player() = default;
 
   // Moves in the horizontal plane using body yaw only.

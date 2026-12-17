@@ -52,11 +52,21 @@ bool sendMouse(
   return handler.handle(*event, viewer);
 }
 
+// Clicks to capture the mouse, then delivers the event caused by the pointer
+// warp, which the handler ignores.
+void captureMouse(OsgInputHandler& handler, osgViewer::Viewer& viewer) {
+  osg::ref_ptr<osgGA::GUIEventAdapter> click = new osgGA::GUIEventAdapter;
+  click->setEventType(osgGA::GUIEventAdapter::PUSH);
+  click->setButton(osgGA::GUIEventAdapter::LEFT_MOUSE_BUTTON);
+  handler.handle(*click, viewer);
+  sendMouse(handler, viewer, osgGA::GUIEventAdapter::MOVE, 0.0f, 0.0f);
+}
+
 }  // namespace
 
 TEST(OsgInputHandlerTest, WKeyProducesForwardMovement) {
   InputHandler inputHandler;
-  OsgInputHandler osgInputHandler(inputHandler, 7);
+  OsgInputHandler osgInputHandler(inputHandler, 7, nullptr, nullptr);
   osgViewer::Viewer viewer;
 
   EXPECT_TRUE(keyDown(osgInputHandler, viewer, 'w'));
@@ -68,7 +78,7 @@ TEST(OsgInputHandlerTest, WKeyProducesForwardMovement) {
 
 TEST(OsgInputHandlerTest, ReleasingMovementKeyStopsMovement) {
   InputHandler inputHandler;
-  OsgInputHandler osgInputHandler(inputHandler, 7);
+  OsgInputHandler osgInputHandler(inputHandler, 7, nullptr, nullptr);
   osgViewer::Viewer viewer;
 
   keyDown(osgInputHandler, viewer, 'w');
@@ -81,7 +91,7 @@ TEST(OsgInputHandlerTest, ReleasingMovementKeyStopsMovement) {
 
 TEST(OsgInputHandlerTest, MultipleMovementKeysAreCombined) {
   InputHandler inputHandler;
-  OsgInputHandler osgInputHandler(inputHandler, 7);
+  OsgInputHandler osgInputHandler(inputHandler, 7, nullptr, nullptr);
   osgViewer::Viewer viewer;
 
   keyDown(osgInputHandler, viewer, 'w');
@@ -95,7 +105,7 @@ TEST(OsgInputHandlerTest, MultipleMovementKeysAreCombined) {
 
 TEST(OsgInputHandlerTest, OpposingKeysCancelEachOther) {
   InputHandler inputHandler;
-  OsgInputHandler osgInputHandler(inputHandler, 7);
+  OsgInputHandler osgInputHandler(inputHandler, 7, nullptr, nullptr);
   osgViewer::Viewer viewer;
 
   keyDown(osgInputHandler, viewer, 'w');
@@ -114,7 +124,7 @@ TEST(OsgInputHandlerTest, OpposingKeysCancelEachOther) {
 
 TEST(OsgInputHandlerTest, SpaceKeyPressAndReleaseBecomeJumpAction) {
   InputHandler inputHandler;
-  OsgInputHandler osgInputHandler(inputHandler, 7);
+  OsgInputHandler osgInputHandler(inputHandler, 7, nullptr, nullptr);
   osgViewer::Viewer viewer;
   const int space = osgGA::GUIEventAdapter::KEY_Space;
 
@@ -133,7 +143,7 @@ TEST(OsgInputHandlerTest, SpaceKeyPressAndReleaseBecomeJumpAction) {
 
 TEST(OsgInputHandlerTest, UnmappedKeyIsNotConsumed) {
   InputHandler inputHandler;
-  OsgInputHandler osgInputHandler(inputHandler, 7);
+  OsgInputHandler osgInputHandler(inputHandler, 7, nullptr, nullptr);
   osgViewer::Viewer viewer;
 
   EXPECT_FALSE(keyDown(osgInputHandler, viewer, 'x'));
@@ -142,7 +152,7 @@ TEST(OsgInputHandlerTest, UnmappedKeyIsNotConsumed) {
 
 TEST(OsgInputHandlerTest, NonKeyboardEventIsNotConsumed) {
   InputHandler inputHandler;
-  OsgInputHandler osgInputHandler(inputHandler, 7);
+  OsgInputHandler osgInputHandler(inputHandler, 7, nullptr, nullptr);
   osgViewer::Viewer viewer;
 
   EXPECT_FALSE(
@@ -153,7 +163,7 @@ TEST(OsgInputHandlerTest, NonKeyboardEventIsNotConsumed) {
 
 TEST(OsgInputHandlerTest, InputIsRoutedToConfiguredPlayer) {
   InputHandler inputHandler;
-  OsgInputHandler osgInputHandler(inputHandler, 19);
+  OsgInputHandler osgInputHandler(inputHandler, 19, nullptr, nullptr);
   osgViewer::Viewer viewer;
 
   keyDown(osgInputHandler, viewer, 'w');
@@ -167,7 +177,7 @@ TEST(OsgInputHandlerTest, InputIsRoutedToConfiguredPlayer) {
 
 TEST(OsgInputHandlerTest, RepeatedKeyDownDoesNotChangeMovementMagnitude) {
   InputHandler inputHandler;
-  OsgInputHandler osgInputHandler(inputHandler, 7);
+  OsgInputHandler osgInputHandler(inputHandler, 7, nullptr, nullptr);
   osgViewer::Viewer viewer;
 
   keyDown(osgInputHandler, viewer, 'w');
@@ -178,25 +188,27 @@ TEST(OsgInputHandlerTest, RepeatedKeyDownDoesNotChangeMovementMagnitude) {
   EXPECT_EQ(state->movementDirection, Vector3::forward());
 }
 
-TEST(OsgInputHandlerTest, FirstMouseEventEstablishesBaselineOnly) {
+TEST(OsgInputHandlerTest, MouseIsIgnoredUntilCaptured) {
   InputHandler inputHandler;
-  OsgInputHandler osgInputHandler(inputHandler, 7);
+  OsgInputHandler osgInputHandler(inputHandler, 7, nullptr, nullptr);
   osgViewer::Viewer viewer;
 
-  EXPECT_TRUE(sendMouse(
-    osgInputHandler, viewer, osgGA::GUIEventAdapter::MOVE, 100.0f, 100.0f
+  EXPECT_FALSE(sendMouse(
+    osgInputHandler, viewer, osgGA::GUIEventAdapter::MOVE, 0.5f, 0.5f
   ));
   EXPECT_FALSE(inputHandler.getState(7).has_value());
 }
 
+// Test events span [-1, 1], so the window centre is (0, 0) and every delta is
+// measured from it.
 TEST(OsgInputHandlerTest, MouseMovementProducesRelativeLookInput) {
   InputHandler inputHandler;
-  OsgInputHandler osgInputHandler(inputHandler, 7, 0.01f);
+  OsgInputHandler osgInputHandler(inputHandler, 7, nullptr, nullptr, 0.01f);
   osgViewer::Viewer viewer;
+  captureMouse(osgInputHandler, viewer);
 
-  sendMouse(osgInputHandler, viewer, osgGA::GUIEventAdapter::MOVE, 100.0f, 100.0f);
   EXPECT_TRUE(sendMouse(
-    osgInputHandler, viewer, osgGA::GUIEventAdapter::DRAG, 110.0f, 120.0f
+    osgInputHandler, viewer, osgGA::GUIEventAdapter::DRAG, 10.0f, 20.0f
   ));
 
   const auto lookInput = inputHandler.consumeLookInput(7);
@@ -207,12 +219,14 @@ TEST(OsgInputHandlerTest, MouseMovementProducesRelativeLookInput) {
 
 TEST(OsgInputHandlerTest, MouseMovementAccumulatesAcrossEvents) {
   InputHandler inputHandler;
-  OsgInputHandler osgInputHandler(inputHandler, 7, 0.01f);
+  OsgInputHandler osgInputHandler(inputHandler, 7, nullptr, nullptr, 0.01f);
   osgViewer::Viewer viewer;
+  captureMouse(osgInputHandler, viewer);
+  const auto move = osgGA::GUIEventAdapter::MOVE;
 
-  sendMouse(osgInputHandler, viewer, osgGA::GUIEventAdapter::MOVE, 10.0f, 10.0f);
-  sendMouse(osgInputHandler, viewer, osgGA::GUIEventAdapter::MOVE, 12.0f, 14.0f);
-  sendMouse(osgInputHandler, viewer, osgGA::GUIEventAdapter::MOVE, 17.0f, 11.0f);
+  sendMouse(osgInputHandler, viewer, move, 2.0f, 4.0f);
+  sendMouse(osgInputHandler, viewer, move, 0.0f, 0.0f);  // Warp event.
+  sendMouse(osgInputHandler, viewer, move, 5.0f, -3.0f);
 
   const auto lookInput = inputHandler.consumeLookInput(7);
   ASSERT_TRUE(lookInput.has_value());
@@ -222,10 +236,10 @@ TEST(OsgInputHandlerTest, MouseMovementAccumulatesAcrossEvents) {
 
 TEST(OsgInputHandlerTest, MouseLookIsRoutedToConfiguredPlayer) {
   InputHandler inputHandler;
-  OsgInputHandler osgInputHandler(inputHandler, 19, 0.01f);
+  OsgInputHandler osgInputHandler(inputHandler, 19, nullptr, nullptr, 0.01f);
   osgViewer::Viewer viewer;
+  captureMouse(osgInputHandler, viewer);
 
-  sendMouse(osgInputHandler, viewer, osgGA::GUIEventAdapter::MOVE, 0.0f, 0.0f);
   sendMouse(osgInputHandler, viewer, osgGA::GUIEventAdapter::MOVE, 5.0f, 5.0f);
 
   EXPECT_FALSE(inputHandler.getState(7).has_value());

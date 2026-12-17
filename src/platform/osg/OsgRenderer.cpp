@@ -10,13 +10,15 @@
 #include <osg/ShapeDrawable>
 #include <osg/StateSet>
 
+#include "core/Player.hpp"
+#include "platform/osg/OsgConversions.hpp"
+#include "platform/osg/OsgInputHandler.hpp"
 #include "snapshot/BoxSnapshot.hpp"
 #include "snapshot/PlayerSnapshot.hpp"
 
 namespace game::platform::osg {
 namespace {
 
-constexpr float PLAYER_EYE_HEIGHT = 0.6f;
 constexpr float LOOK_DIRECTION_LENGTH = 1.5f;
 constexpr float LOOK_DIRECTION_ARROW_SIZE = 0.15f;
 
@@ -39,7 +41,14 @@ constexpr float LOOK_DIRECTION_ARROW_SIZE = 0.15f;
 
 ::osg::ref_ptr<::osg::Geode> createPlayer() {
   ::osg::ref_ptr<::osg::Geode> geode = new ::osg::Geode;
-  auto* shape = new ::osg::Capsule(::osg::Vec3(0.0f, 0.0f, 0.0f), 0.35f, 1.1f);
+  // The capsule fills the player hull, whose origin is at the feet. OSG's
+  // capsule height excludes the two hemispherical caps.
+  constexpr float radius = game::core::Player::HULL_WIDTH * 0.5f;
+  auto* shape = new ::osg::Capsule(
+    ::osg::Vec3(0.0f, 0.0f, game::core::Player::HULL_HEIGHT * 0.5f),
+    radius,
+    game::core::Player::HULL_HEIGHT - 2.0f * radius
+  );
   auto* drawable = new ::osg::ShapeDrawable(shape);
 
   // Other players are rendered normally. The followed player is hidden
@@ -168,6 +177,17 @@ void OsgRenderer::addEventHandler(::osgGA::GUIEventHandler* handler) {
   if (handler != nullptr) {
     viewer.addEventHandler(handler);
   }
+}
+
+void OsgRenderer::attachInput(
+  game::input::InputHandler& inputHandler, const game::core::EntityId player
+) {
+  addEventHandler(new OsgInputHandler(
+    inputHandler,
+    player,
+    [this](const bool captured) { setMouseCaptured(captured); },
+    [this]() { toggleFullscreen(); }
+  ));
 }
 
 void OsgRenderer::setMouseCaptured(const bool captured) {
@@ -354,16 +374,9 @@ void OsgRenderer::updateTransform(
   ::osg::MatrixTransform& node,
   const game::math::Transform& transform
 ) const {
-  // Match Vector3::rotatedBy(): roll about Y, negative pitch about X,
-  // then yaw about Z. OSG matrices use row-vector composition.
-  const ::osg::Quat roll(transform.rotation.z, ::osg::Vec3(0.0f, 1.0f, 0.0f));
-  const ::osg::Quat pitch(-transform.rotation.x, ::osg::Vec3(1.0f, 0.0f, 0.0f));
-  const ::osg::Quat yaw(transform.rotation.y, ::osg::Vec3(0.0f, 0.0f, 1.0f));
-  const ::osg::Quat rotation = yaw * pitch * roll;
-
   node.setMatrix(
     ::osg::Matrix::scale(toOsg(transform.scale)) *
-    ::osg::Matrix::rotate(rotation) *
+    ::osg::Matrix::rotate(toOsgRotation(transform.rotation)) *
     ::osg::Matrix::translate(toOsg(transform.position))
   );
 }
@@ -407,7 +420,7 @@ void OsgRenderer::updateLookDirection(
 
   const ::osg::Vec3 eye =
     toOsg(snapshot.transform.position) +
-    ::osg::Vec3(0.0f, 0.0f, PLAYER_EYE_HEIGHT);
+    ::osg::Vec3(0.0f, 0.0f, snapshot.eyeHeight);
 
   node.setMatrix(
     ::osg::Matrix::rotate(lookRotation) *
@@ -420,7 +433,7 @@ void OsgRenderer::updateCamera(
 ) {
   const ::osg::Vec3 eye =
     toOsg(snapshot.transform.position) +
-    ::osg::Vec3(0.0f, 0.0f, PLAYER_EYE_HEIGHT);
+    ::osg::Vec3(0.0f, 0.0f, snapshot.eyeHeight);
 
   const ::osg::Quat yaw(
     snapshot.transform.rotation.y,

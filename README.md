@@ -11,8 +11,12 @@
 - [x] Player camera, flat world with a box
 - [x] Player look direction, mouse movement
 - [x] First person camera
-- [ ] Collisions
-- [ ] Quake movement
+- [ ] Fixed tickrate
+- [ ] Collision mathematics and algorithms
+- [ ] Worldspawn
+- [ ] Movement
+- [ ] Models
+- [ ] Entity collision
 - [ ] Networked operations
 
 python /home/wjh/All/rzeczy/own_progs/Python_lang/other/dump_project_markdown.py . hpp cpp
