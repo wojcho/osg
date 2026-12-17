@@ -24,7 +24,10 @@ int main() {
 
   ::osg::ref_ptr<game::platform::osg::OsgInputHandler> osgInputHandler =
     new game::platform::osg::OsgInputHandler(inputHandler, player.getId());
+
   renderer.addEventHandler(osgInputHandler);
+
+  // renderer.setFollowTarget(player.getId());
 
   game::core::RevisionMap rendererRevisions;
 

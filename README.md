@@ -9,6 +9,7 @@
 - [x] Render abstractions
 - [x] OSG rendering
 - [x] Player camera, flat world with a box
+- [ ] Player look direction, mouse movement
 - [ ] Collisions
 - [ ] Quake movement
 - [ ] Networked operations

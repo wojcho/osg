@@ -31,7 +31,7 @@ namespace {
   ::osg::ref_ptr<::osg::Geode> geode = new ::osg::Geode;
   auto* shape = new ::osg::Capsule(::osg::Vec3(0.0f, 0.0f, 0.0f), 0.35f, 1.1f);
   auto* drawable = new ::osg::ShapeDrawable(shape);
-  drawable->setColor(::osg::Vec4(0.2f, 0.65f, 0.9f, 1.0f));
+  drawable->setColor(::osg::Vec4(0.2f, 0.65f, 0.9f, 0.0f));
   geode->addDrawable(drawable);
   return geode;
 }
@@ -76,6 +76,10 @@ void OsgRenderer::synchronize(
       entityNodes.emplace(snapshot->id, transformNode);
     } else {
       updateTransform(*nodeIt->second, snapshot->transform);
+    }
+
+    if (followTarget.has_value() && snapshot->id == *followTarget) {
+      updateCamera(snapshot->transform);
     }
   }
 
@@ -135,6 +139,29 @@ void OsgRenderer::updateTransform(
     ::osg::Matrix::rotate(rotation) *
     ::osg::Matrix::translate(toOsg(transform.position))
   );
+}
+
+void OsgRenderer::setFollowTarget(game::core::EntityId entityId) {
+  followTarget = entityId;
+}
+
+void OsgRenderer::updateCamera(const game::math::Transform& transform) {
+  constexpr float eyeHeight = 0.6f;
+
+  const ::osg::Vec3 position =
+    toOsg(transform.position) + ::osg::Vec3(0.0f, 0.0f, eyeHeight);
+
+  const ::osg::Quat roll(transform.rotation.z, ::osg::Vec3(0.0f, 1.0f, 0.0f));
+  const ::osg::Quat pitch(-transform.rotation.x, ::osg::Vec3(1.0f, 0.0f, 0.0f));
+  const ::osg::Quat yaw(transform.rotation.y, ::osg::Vec3(0.0f, 0.0f, 1.0f));
+
+  const ::osg::Quat rotation = yaw * pitch * roll;
+
+  // OSG camera looks along its local -Z axis.
+  const ::osg::Vec3 forward = rotation * ::osg::Vec3(0.0f, 1.0f, 0.0f);
+  const ::osg::Vec3 up = rotation * ::osg::Vec3(0.0f, 0.0f, 1.0f);
+
+  viewer.getCamera()->setViewMatrixAsLookAt(position, position + forward, up);
 }
 
 }  // namespace game::platform::osg

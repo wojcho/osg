@@ -1,6 +1,7 @@
 #pragma once
 
 #include <memory>
+#include <optional>
 #include <osg/Group>
 #include <osg/MatrixTransform>
 #include <osg/ref_ptr>
@@ -25,6 +26,9 @@ class OsgRenderer final : public game::render::Renderer {
   // Registers an OSG event handler with the window viewer.
   void addEventHandler(::osgGA::GUIEventHandler* handler);
 
+  // Register a target entity, for the renderer to update the camera to follow, using transform from snapshot after synchronization.
+  void setFollowTarget(game::core::EntityId entityId);
+
   void renderFrame() override;
   bool isDone() const noexcept override;
 
@@ -42,6 +46,10 @@ class OsgRenderer final : public game::render::Renderer {
   std::
     unordered_map<game::core::EntityId, ::osg::ref_ptr<::osg::MatrixTransform>>
       entityNodes;
+
+  void updateCamera(const game::math::Transform& transform);
+
+  std::optional<game::core::EntityId> followTarget;
 };
 
 }  // namespace game::platform::osg
