@@ -8,7 +8,7 @@
 - [x] World snapshots and change tracking
 - [x] Render abstractions
 - [x] OSG rendering
-- [ ] Player camera, flat world with a box
+- [x] Player camera, flat world with a box
 - [ ] Collisions
 - [ ] Quake movement
 - [ ] Networked operations
