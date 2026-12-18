@@ -14,7 +14,7 @@
 - [x] Fixed tickrate
 - [x] Collision mathematics and algorithms
 - [x] Worldspawn
-- [ ] Movement
+- [x] Movement, collision with brushes
 - [ ] Models
 - [ ] Entity collision
 - [ ] Networked operations

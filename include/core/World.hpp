@@ -1,6 +1,7 @@
 #pragma once
 
 #include <memory>
+#include <optional>
 #include <stdexcept>
 #include <type_traits>
 #include <unordered_map>
@@ -8,9 +9,13 @@
 #include <vector>
 
 #include "core/Entity.hpp"
+#include "physics/Brush.hpp"
 #include "snapshot/EntitySnapshot.hpp"
 
 namespace game::core {
+
+// Reserved for the level geometry snapshot. Ordinary entities start at 1.
+inline constexpr EntityId LEVEL_ENTITY_ID = 0;
 
 using RevisionMap = std::unordered_map<EntityId, RevisionId>;
 
@@ -44,6 +49,13 @@ class World {
 
   std::size_t getEntityCount() const noexcept;
 
+  // Level geometry (world-space brushes). At most one level.
+  // Throws std::logic_error if a level is already present.
+  void setLevel(std::vector<game::physics::Brush> brushes);
+
+  bool hasLevel() const noexcept;
+  const std::vector<game::physics::Brush>& getBrushes() const;
+
   std::vector<std::unique_ptr<game::snapshot::EntitySnapshot>>
   getFullSnapshot() const;
 
@@ -53,6 +65,9 @@ class World {
   EntityId nextEntityId = 1;
 
   std::unordered_map<EntityId, std::unique_ptr<Entity>> entities;
+
+  std::optional<std::vector<game::physics::Brush>> levelBrushes;
+  RevisionId levelRevision = 0;
 };
 
 template <typename T, typename... Args>

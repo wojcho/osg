@@ -1,6 +1,7 @@
 #include <gtest/gtest.h>
 
 #include "core/Entity.hpp"
+#include "core/TransformedEntity.hpp"
 #include "core/World.hpp"
 
 TEST(EntityTest, ReceivesIdWhenAddedToWorld) {
@@ -20,22 +21,30 @@ TEST(EntityTest, HasUniqueId) {
   EXPECT_NE(first.getId(), second.getId());
 }
 
-TEST(EntityTest, HasDefaultTransform) {
-  game::core::World world;
-
-  const auto& entity = world.createEntity<>();
-
-  EXPECT_EQ(&entity.getTransform(), &entity.getTransform());
-}
-
 TEST(EntityTest, RevisionStartsAtZero) {
   game::core::Entity entity;
 
   EXPECT_EQ(entity.getRevision(), 0);
 }
 
-TEST(EntityTest, RevisionChangesWhenTransformChanges) {
-  game::core::Entity entity;
+TEST(TransformedEntityTest, HasDefaultTransform) {
+  game::core::World world;
+
+  const auto& entity = world.createEntity<game::core::TransformedEntity>();
+
+  EXPECT_EQ(
+    entity.getTransform().position, game::math::Vector3::zero()
+  );
+  EXPECT_EQ(
+    entity.getTransform().rotation, game::math::Vector3::zero()
+  );
+  EXPECT_EQ(
+    entity.getTransform().scale, game::math::Vector3(1.0f, 1.0f, 1.0f)
+  );
+}
+
+TEST(TransformedEntityTest, RevisionChangesWhenTransformChanges) {
+  game::core::TransformedEntity entity;
 
   entity.setPosition(game::math::Vector3(1.0f, 2.0f, 3.0f));
   EXPECT_EQ(entity.getRevision(), 1);
@@ -47,8 +56,8 @@ TEST(EntityTest, RevisionChangesWhenTransformChanges) {
   EXPECT_EQ(entity.getRevision(), 3);
 }
 
-TEST(EntityTest, SettingSameTransformValueDoesNotChangeRevision) {
-  game::core::Entity entity;
+TEST(TransformedEntityTest, SettingSameTransformValueDoesNotChangeRevision) {
+  game::core::TransformedEntity entity;
 
   entity.setPosition(game::math::Vector3::zero());
   entity.setRotation(game::math::Vector3::zero());

@@ -14,6 +14,7 @@ int main() {
   game::simulation::loadTestLevel(world);
 
   auto& player = world.createEntity<game::core::Player>();
+  player.setPosition(game::math::Vector3(0.0f, 0.0f, 4.0f));
 
   auto& box =
     world.createEntity<game::core::Box>(game::math::Vector3(2.0f, 2.0f, 1.0f));
@@ -26,7 +27,7 @@ int main() {
   game::platform::osg::OsgRenderer renderer;
   renderer.attachInput(inputHandler, player.getId());
 
-  // renderer.setFollowTarget(player.getId());
+  renderer.setFollowTarget(player.getId());
 
   game::core::RevisionMap rendererRevisions;
 

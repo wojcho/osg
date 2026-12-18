@@ -1,15 +1,16 @@
 #include <gtest/gtest.h>
 
-#include <stdexcept>
-
 #include "core/Player.hpp"
+#include "core/World.hpp"
+#include "physics/Aabb.hpp"
+#include "physics/Brush.hpp"
 #include "physics/Trace.hpp"
 #include "simulation/TestLevel.hpp"
 #include "snapshot/WorldspawnSnapshot.hpp"
 
+using game::core::LEVEL_ENTITY_ID;
 using game::core::Player;
 using game::core::World;
-using game::core::Worldspawn;
 using game::math::Vector3;
 using game::physics::Aabb;
 using game::physics::Brush;
@@ -24,27 +25,31 @@ const Aabb HULL{
 
 }  // namespace
 
-TEST(WorldspawnTest, SnapshotContainsEveryFace) {
+TEST(LevelTest, SnapshotContainsEveryFace) {
   World world;
-  auto& level = world.createEntity<Worldspawn>(std::vector<Brush>{
+  world.setLevel(std::vector<Brush>{
     Brush::box({0, 0, 0}, {1, 1, 1}), Brush::box({3, 0, 0}, {1, 1, 1})
   });
 
-  const auto snapshot = level.createSnapshot();
+  const auto snapshots = world.getFullSnapshot();
+  ASSERT_EQ(snapshots.size(), 1U);
+
   const auto* typed =
-    dynamic_cast<game::snapshot::WorldspawnSnapshot*>(snapshot.get());
+    dynamic_cast<game::snapshot::WorldspawnSnapshot*>(snapshots[0].get());
 
   ASSERT_NE(typed, nullptr);
+  EXPECT_EQ(typed->id, LEVEL_ENTITY_ID);
   EXPECT_EQ(typed->faces.size(), 12U);
 }
 
-TEST(WorldspawnTest, IsSentToTheRendererOnce) {
+TEST(LevelTest, IsSentToTheRendererOnce) {
   World world;
-  const auto& level = game::simulation::loadTestLevel(world);
+  game::simulation::loadTestLevel(world);
 
   EXPECT_EQ(world.getChangesSince({}).updated.size(), 1U);
-  EXPECT_TRUE(world.getChangesSince({{level.getId(), level.getRevision()}})
-                .updated.empty());
+  EXPECT_TRUE(
+    world.getChangesSince({{LEVEL_ENTITY_ID, 1}}).updated.empty()
+  );
 }
 
 TEST(TestLevelTest, CannotBeLoadedTwice) {
@@ -56,7 +61,8 @@ TEST(TestLevelTest, CannotBeLoadedTwice) {
 
 TEST(TestLevelTest, PlayerSpawnsAboveTheFloorInClearSpace) {
   World world;
-  const auto& brushes = game::simulation::loadTestLevel(world).getBrushes();
+  game::simulation::loadTestLevel(world);
+  const auto& brushes = world.getBrushes();
   const Vector3 spawn(0, 0, 0.01f);
 
   EXPECT_FALSE(traceBox(brushes, spawn, spawn, HULL).startSolid);
@@ -67,7 +73,8 @@ TEST(TestLevelTest, PlayerSpawnsAboveTheFloorInClearSpace) {
 
 TEST(TestLevelTest, WallsEncloseTheLevel) {
   World world;
-  const auto& brushes = game::simulation::loadTestLevel(world).getBrushes();
+  game::simulation::loadTestLevel(world);
+  const auto& brushes = world.getBrushes();
   const Vector3 start(0, 0, 0.01f);
 
   for (const Vector3& far :
@@ -79,7 +86,8 @@ TEST(TestLevelTest, WallsEncloseTheLevel) {
 
 TEST(TestLevelTest, HasWalkableAndSteepRamps) {
   World world;
-  const auto& brushes = game::simulation::loadTestLevel(world).getBrushes();
+  game::simulation::loadTestLevel(world);
+  const auto& brushes = world.getBrushes();
 
   const auto gentle = traceBox(brushes, {-4.5f, 4, 5}, {-4.5f, 4, 0}, {});
   const auto steep =

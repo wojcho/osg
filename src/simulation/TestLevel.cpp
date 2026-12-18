@@ -1,6 +1,5 @@
 #include "simulation/TestLevel.hpp"
 
-#include <stdexcept>
 #include <utility>
 #include <vector>
 
@@ -30,15 +29,7 @@ Brush ramp(
 
 }  // namespace
 
-game::core::Worldspawn& loadTestLevel(game::core::World& world) {
-  bool loaded = false;
-  world.forEach<game::core::Worldspawn>([&](game::core::Worldspawn&) {
-    loaded = true;
-  });
-  if (loaded) {
-    throw std::logic_error("A level is already loaded");
-  }
-
+void loadTestLevel(game::core::World& world) {
   std::vector<Brush> brushes{
     // Floor, 24 m square.
     Brush::box({0, 0, -0.5f}, {24, 24, 1}),
@@ -63,7 +54,7 @@ game::core::Worldspawn& loadTestLevel(game::core::World& world) {
     );
   }
 
-  return world.createEntity<game::core::Worldspawn>(std::move(brushes));
+  world.setLevel(std::move(brushes));
 }
 
 }  // namespace game::simulation

@@ -3,6 +3,8 @@
 #include <cmath>
 
 #include "core/Player.hpp"
+#include "input/Action.hpp"
+#include "simulation/Movement.hpp"
 #include "simulation/MovementConstants.hpp"
 
 namespace game::simulation {
@@ -28,20 +30,48 @@ void GameSimulation::tick(const float dt) {
     return;
   }
 
-  world.forEach<game::core::Player>([this, dt](game::core::Player& player) {
-    // Jumping arrives with the movement stage. Until then, drop presses so
-    // they do not stay latched.
-    inputHandler.consumeActions(player.getId());
+  if (!world.hasLevel()) {
+    return;
+  }
+
+  const auto& brushes = world.getBrushes();
+
+  world.forEach<game::core::Player>([this, dt, &brushes](
+                                      game::core::Player& player
+                                    ) {
+    const auto actions = inputHandler.consumeActions(player.getId());
+    const bool jumpPressed =
+      actions.find(game::input::Action::Jump) != actions.end();
 
     const auto input = inputHandler.getState(player.getId());
-    if (!input.has_value()) {
-      return;
+    game::math::Vector3 wishDirection;
+    if (input.has_value()) {
+      wishDirection = input->movementDirection;
+      wishDirection.z = 0.0f;
+      const float len = wishDirection.length();
+      if (len > 0.0f) {
+        wishDirection = wishDirection / len;
+      }
     }
 
-    // Normalized so diagonal movement is not faster.
-    player.move(
-      input->movementDirection.normalized() * (MOVE_SPEED * dt)
+    const MovementState previous{
+      player.getVelocity(),
+      player.isOnGround()
+    };
+
+    const MovementStepResult result = stepMovement(
+      player.getTransform().position,
+      previous,
+      wishDirection,
+      player.getTransform().rotation.y,
+      jumpPressed,
+      dt,
+      brushes
     );
+
+    player.setPosition(result.position);
+    player.setVelocity(result.state.velocity);
+    player.setOnGround(result.state.onGround);
   });
 }
 

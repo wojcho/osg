@@ -1,10 +1,10 @@
 #pragma once
 
-#include "core/Entity.hpp"
+#include "core/TransformedEntity.hpp"
 
 namespace game::core {
 
-class Box : public Entity {
+class Box : public TransformedEntity {
  public:
   explicit Box(
     const game::math::Vector3& dimensions =

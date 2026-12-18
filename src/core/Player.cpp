@@ -12,12 +12,6 @@ constexpr float MAX_LOOK_PITCH = game::math::HALF_PI - 0.01f;
 
 }  // namespace
 
-void Player::move(const game::math::Vector3& inputDirection) noexcept {
-  const game::math::Vector3 worldDirection =
-    inputDirection.rotatedAroundZ(getTransform().rotation.y);
-  setPosition(getTransform().position + worldDirection);
-}
-
 void Player::rotateLook(
   const float yawDelta, const float pitchDelta
 ) noexcept {
@@ -36,6 +30,28 @@ void Player::rotateLook(
 
 float Player::getLookPitch() const noexcept {
   return lookPitch;
+}
+
+const game::math::Vector3& Player::getVelocity() const noexcept {
+  return velocity;
+}
+
+void Player::setVelocity(const game::math::Vector3& newVelocity) noexcept {
+  if (velocity != newVelocity) {
+    velocity = newVelocity;
+    markChanged();
+  }
+}
+
+bool Player::isOnGround() const noexcept {
+  return onGround;
+}
+
+void Player::setOnGround(const bool grounded) noexcept {
+  if (onGround != grounded) {
+    onGround = grounded;
+    markChanged();
+  }
 }
 
 std::unique_ptr<game::snapshot::EntitySnapshot> Player::createSnapshot() const {

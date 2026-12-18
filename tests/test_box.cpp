@@ -5,6 +5,7 @@
 #include <type_traits>
 
 #include "core/Box.hpp"
+#include "core/TransformedEntity.hpp"
 #include "core/World.hpp"
 #include "snapshot/BoxSnapshot.hpp"
 
@@ -13,8 +14,8 @@ using game::core::Entity;
 using game::core::World;
 using game::math::Vector3;
 
-TEST(BoxTest, IsAnEntity) {
-  EXPECT_TRUE((std::is_base_of_v<Entity, Box>));
+TEST(BoxTest, IsATransformedEntity) {
+  EXPECT_TRUE((std::is_base_of_v<game::core::TransformedEntity, Box>));
 }
 
 TEST(BoxTest, UsesUnitDimensionsByDefault) {
