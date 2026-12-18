@@ -9,6 +9,8 @@
 #include <osg/Shape>
 #include <osg/ShapeDrawable>
 #include <osg/StateSet>
+#include <osg/Light>
+#include <osg/LightSource>
 
 #include "core/Player.hpp"
 #include "platform/osg/OsgConversions.hpp"
@@ -71,10 +73,46 @@ constexpr float LOOK_DIRECTION_ARROW_SIZE = 0.15f;
   return geode;
 }
 
+::osg::ref_ptr<::osg::LightSource> createSceneLight() {
+  ::osg::ref_ptr<::osg::Light> light = new ::osg::Light;
+
+  light->setLightNum(0);
+
+  // Direction towards which the light rays travel.
+  // Light position with w = 0 represents a directional light.
+  light->setPosition(
+    ::osg::Vec4(-0.4f, -0.5f, 1.0f, 0.0f)
+  );
+
+  light->setAmbient(
+    ::osg::Vec4(0.25f, 0.25f, 0.25f, 1.0f)
+  );
+
+  light->setDiffuse(
+    ::osg::Vec4(0.85f, 0.85f, 0.85f, 1.0f)
+  );
+
+  light->setSpecular(
+    ::osg::Vec4(0.2f, 0.2f, 0.2f, 1.0f)
+  );
+
+  ::osg::ref_ptr<::osg::LightSource> lightSource =
+    new ::osg::LightSource;
+
+  lightSource->setLight(light);
+  lightSource->setLocalStateSetModes(
+    ::osg::StateAttribute::ON
+  );
+
+  return lightSource;
+}
+
 }  // namespace
 
 OsgRenderer::OsgRenderer()
   : sceneRoot(new ::osg::Group) {
+
+  sceneRoot->addChild(createSceneLight());
 
   viewer.setSceneData(sceneRoot);
 
