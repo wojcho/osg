@@ -159,6 +159,112 @@ void slideMove(
   }
 }
 
+void stepSlideMove(
+  Vector3& position,
+  MovementState& state,
+  const float dt,
+  const std::vector<Brush>& brushes,
+  const Aabb& hull
+) noexcept {
+  const Vector3 startPosition = position;
+
+  // First attempt: ordinary collision sliding.
+  Vector3 normalPosition = startPosition;
+  MovementState normalState = state;
+
+  slideMove(
+    normalPosition, normalState, dt, brushes, hull
+  );
+
+  // Stepping is only allowed when grounded.
+  // This also prevents stepping during a jump.
+  if (!state.onGround || state.velocity.z > 0.0f) {
+    position = normalPosition;
+    state = normalState;
+    return;
+  }
+
+  // Second attempt: move upward, slide, then move downward.
+  Vector3 stepPosition = startPosition;
+  MovementState stepState = state;
+
+  const Vector3 stepUp(
+    0.0f, 0.0f, STEP_HEIGHT
+  );
+
+  const TraceResult upTrace = traceBox(
+    brushes,
+    startPosition,
+    startPosition + stepUp,
+    hull
+  );
+
+  if (upTrace.startSolid) {
+    position = normalPosition;
+    state = normalState;
+    return;
+  }
+
+  // Move to the highest unobstructed position.
+  stepPosition = upTrace.endPosition;
+
+  // Perform normal collision sliding from the elevated position.
+  slideMove(
+    stepPosition, stepState, dt, brushes, hull
+  );
+
+  // Find the floor beneath the stepped position.
+  const Vector3 stepDown(
+    0.0f,
+    0.0f,
+    STEP_HEIGHT + GROUND_TRACE_DISTANCE
+  );
+
+  const TraceResult downTrace = traceBox(
+    brushes,
+    stepPosition,
+    stepPosition - stepDown,
+    hull
+  );
+
+  // Only accept the step if we land on walkable ground.
+  if (!downTrace.hit() ||
+      downTrace.startSolid ||
+      !isWalkable(downTrace.normal)) {
+    position = normalPosition;
+    state = normalState;
+    return;
+  }
+
+  stepPosition = downTrace.endPosition;
+
+  if (stepState.velocity.z < 0.0f) {
+    stepState.velocity.z = 0.0f;
+  }
+
+  stepState.onGround = true;
+
+  // Compare horizontal movement achieved by both attempts.
+  const Vector3 normalDelta = normalPosition - startPosition;
+  const Vector3 stepDelta = stepPosition - startPosition;
+
+  const float normalDistanceSquared =
+    normalDelta.x * normalDelta.x +
+    normalDelta.y * normalDelta.y;
+
+  const float stepDistanceSquared =
+    stepDelta.x * stepDelta.x +
+    stepDelta.y * stepDelta.y;
+
+  if (stepDistanceSquared > normalDistanceSquared) {
+    position = stepPosition;
+    state = stepState;
+  } else {
+    position = normalPosition;
+    state = normalState;
+  }
+}
+
 void clampVelocity(MovementState& state) noexcept {
   const float speed = state.velocity.length();
   if (speed > MAX_VELOCITY) {
@@ -224,7 +330,7 @@ MovementStepResult stepMovement(
   }
 
   clampVelocity(state);
-  slideMove(currentPosition, state, dt, brushes, hull);
+  stepSlideMove(currentPosition, state, dt, brushes, hull);
 
   // Re-check ground after moving so onGround reflects the new pose.
   groundCheck(currentPosition, state, brushes, hull);

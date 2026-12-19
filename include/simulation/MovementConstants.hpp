@@ -38,4 +38,7 @@ inline constexpr float AIR_ACCELERATION = 2.5f;
 // Maximum desired speed used by the air-acceleration projection.
 inline constexpr float AIR_ACCELERATION_CAP = 3.0f;
 
+// Maximum height of an obstacle the player can step onto.
+inline constexpr float STEP_HEIGHT = 0.45f;
+
 }  // namespace game::simulation
