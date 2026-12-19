@@ -15,10 +15,13 @@
 - [x] Collision mathematics and algorithms
 - [x] Worldspawn
 - [x] Movement, collision with brushes
-- [ ] Models
+- [ ] OBJ model entity
 - [ ] Entity collision
+- [ ] Serialize and deserialize World using a buffer of bytes
 - [ ] Networked operations
-
-python /home/wjh/All/rzeczy/own_progs/Python_lang/other/dump_project_markdown.py . hpp cpp
+- [ ] Client/server builds
+- [ ] SSAO
+- [ ] UI
+- [ ] Documentation
 
 [![OctoCounts](https://api.octocounts.com/badge/wojcho/osg/branch/main)](https://octocounts.com/github/wojcho/osg/tree/main)
