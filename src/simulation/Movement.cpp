@@ -47,7 +47,7 @@ void groundCheck(
   if (trace.hit() && isWalkable(trace.normal) && !trace.startSolid) {
     state.onGround = true;
     if (state.velocity.z < 0.0f) {
-      state.velocity.z = 0.0f;
+      state.velocity = clipVelocity(state.velocity, trace.normal);
     }
   } else {
     state.onGround = false;
