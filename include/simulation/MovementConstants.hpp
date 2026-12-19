@@ -32,4 +32,10 @@ inline constexpr float GROUND_TRACE_DISTANCE = 0.08f;
 // Maximum number of collision slides per movement step.
 inline constexpr int MAX_COLLISION_SLIDES = 4;
 
+// Air acceleration coefficient.
+inline constexpr float AIR_ACCELERATION = 2.5f;
+
+// Maximum desired speed used by the air-acceleration projection.
+inline constexpr float AIR_ACCELERATION_CAP = 3.0f;
+
 }  // namespace game::simulation

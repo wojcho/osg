@@ -76,8 +76,7 @@ void applyFriction(MovementState& state, const float dt) noexcept {
 }
 
 // On the ground: set horizontal velocity toward the wish direction at
-// MOVE_SPEED. Airborne: leave horizontal velocity unchanged (air accel comes
-// later).
+// MOVE_SPEED.
 void applyGroundMove(
   MovementState& state, const Vector3& wishDirectionWorld, const float wishSpeed
 ) noexcept {
@@ -93,6 +92,37 @@ void applyGroundMove(
     wishDirectionWorld.normalized() * std::min(wishSpeed, MOVE_SPEED);
   state.velocity.x = wish.x;
   state.velocity.y = wish.y;
+}
+
+// In the air
+void applyAirAcceleration(
+  MovementState& state,
+  const Vector3& wishDirectionWorld,
+  const float wishSpeed,
+  const float dt
+) noexcept {
+  if (wishSpeed <= 0.0f || wishDirectionWorld.lengthSquared() <= 0.0f) {
+    return;
+  }
+
+  // Limit the desired speed along the air movement direction.
+  const float cappedWishSpeed = std::min(wishSpeed, AIR_ACCELERATION_CAP);
+
+  // Project current velocity onto the desired movement direction.
+  const float currentSpeed = state.velocity.dot(wishDirectionWorld);
+
+  // How much additional velocity can be gained in this direction?
+  const float speedToAdd = cappedWishSpeed - currentSpeed;
+
+  if (speedToAdd <= 0.0f) {
+    return;
+  }
+
+  // Limit acceleration to the remaining available speed.
+  const float accelerationSpeed =
+    std::min(speedToAdd, AIR_ACCELERATION * wishSpeed * dt);
+
+  state.velocity += wishDirectionWorld * accelerationSpeed;
 }
 
 void slideMove(
@@ -187,6 +217,10 @@ MovementStepResult stepMovement(
   if (state.onGround) {
     applyFriction(state, dt);
     applyGroundMove(state, wishWorld, wishSpeed > 0.0f ? MOVE_SPEED : 0.0f);
+  } else {
+    applyAirAcceleration(
+      state, wishWorld, wishSpeed > 0.0f ? MOVE_SPEED : 0.0f, dt
+    );
   }
 
   clampVelocity(state);
