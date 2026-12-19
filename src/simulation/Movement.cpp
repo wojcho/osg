@@ -6,6 +6,7 @@
 #include "core/Player.hpp"
 #include "physics/Trace.hpp"
 #include "simulation/MovementConstants.hpp"
+#include "math/Constants.hpp"
 
 namespace game::simulation {
 namespace {
@@ -35,50 +36,68 @@ bool isWalkable(const Vector3& normal) noexcept {
 
 // Probes a short distance downward. Updates onGround and optionally zeros or
 // clips vertical velocity against the ground plane.
-void groundCheck(
+bool groundCheck(
   const Vector3& position,
   MovementState& state,
   const std::vector<Brush>& brushes,
-  const Aabb& hull
+  const Aabb& hull,
+  Vector3& groundNormal
 ) noexcept {
   const Vector3 end(position.x, position.y, position.z - GROUND_TRACE_DISTANCE);
   const TraceResult trace = traceBox(brushes, position, end, hull);
 
   if (trace.hit() && isWalkable(trace.normal) && !trace.startSolid) {
     state.onGround = true;
+    groundNormal = trace.normal;
     if (state.velocity.z < 0.0f) {
       state.velocity = clipVelocity(state.velocity, trace.normal);
     }
+    return true;
   } else {
     state.onGround = false;
+    groundNormal = Vector3(0.0f, 0.0f, 1.0f);
+    return false;
   }
+  return false;
 }
 
-void applyFriction(MovementState& state, const float dt) noexcept {
-  Vector3 horizontal(state.velocity.x, state.velocity.y, 0.0f);
-  const float speed = horizontal.length();
+void applyFriction(
+  MovementState& state,
+  const float dt,
+  const Vector3& groundNormal
+) noexcept {
+  // Extract velocity along the ground plane.
+  Vector3 groundVelocity =
+    state.velocity -
+    groundNormal * state.velocity.dot(groundNormal);
 
-  if (speed < 0.01f) {
-    state.velocity.x = 0.0f;
-    state.velocity.y = 0.0f;
+  const float speed = groundVelocity.length();
+
+  if (speed < game::math::EPSILON) {
+    state.velocity -= groundVelocity;
     return;
   }
 
-  float control = speed < STOP_SPEED ? STOP_SPEED : speed;
-  float drop = control * FRICTION * dt;
-  float newSpeed = std::max(speed - drop, 0.0f);
+  const float control = std::max(speed, STOP_SPEED);
+  const float drop = control * FRICTION * dt;
 
-  if (newSpeed != speed) {
-    newSpeed /= speed;
-    state.velocity.x *= newSpeed;
-    state.velocity.y *= newSpeed;
-  }
+  const float newSpeed = std::max(speed - drop, 0.0f);
+  const float scale = newSpeed / speed;
+
+  // Preserve velocity perpendicular to the ground plane.
+  const Vector3 verticalVelocity =
+    state.velocity - groundVelocity;
+
+  state.velocity = verticalVelocity + groundVelocity * scale;
 }
 
 // On the ground: set horizontal velocity toward the wish direction at
 // MOVE_SPEED.
 void applyGroundMove(
-  MovementState& state, const Vector3& wishDirectionWorld, const float wishSpeed
+  MovementState& state,
+  const Vector3& wishDirectionWorld,
+  const float wishSpeed,
+  const Vector3& groundNormal
 ) noexcept {
   if (!state.onGround) {
     return;
@@ -88,10 +107,19 @@ void applyGroundMove(
     return;
   }
 
-  const Vector3 wish =
-    wishDirectionWorld.normalized() * std::min(wishSpeed, MOVE_SPEED);
-  state.velocity.x = wish.x;
-  state.velocity.y = wish.y;
+  Vector3 groundDirection =
+    wishDirectionWorld -
+    groundNormal * wishDirectionWorld.dot(groundNormal);
+  
+  if (groundDirection.lengthSquared() <= game::math::EPSILON) {
+    return;
+  }
+
+  groundDirection = groundDirection.normalized();
+
+  const Vector3 wish = groundDirection * std::min(wishSpeed, MOVE_SPEED);
+
+  state.velocity = wish;
 }
 
 // In the air
@@ -298,8 +326,9 @@ MovementStepResult stepMovement(
   const Aabb hull = playerHull();
   MovementState state = previous;
   Vector3 currentPosition = position;
+  Vector3 groundNormal;
 
-  groundCheck(currentPosition, state, brushes, hull);
+  groundCheck(currentPosition, state, brushes, hull, groundNormal);
 
   if (state.onGround && jumpPressed) {
     state.velocity.z = JUMP_SPEED;
@@ -321,8 +350,8 @@ MovementStepResult stepMovement(
   }
 
   if (state.onGround) {
-    applyFriction(state, dt);
-    applyGroundMove(state, wishWorld, wishSpeed > 0.0f ? MOVE_SPEED : 0.0f);
+    applyFriction(state, dt, groundNormal);
+    applyGroundMove(state, wishWorld, wishSpeed > 0.0f ? MOVE_SPEED : 0.0f, groundNormal);
   } else {
     applyAirAcceleration(
       state, wishWorld, wishSpeed > 0.0f ? MOVE_SPEED : 0.0f, dt
@@ -333,7 +362,7 @@ MovementStepResult stepMovement(
   stepSlideMove(currentPosition, state, dt, brushes, hull);
 
   // Re-check ground after moving so onGround reflects the new pose.
-  groundCheck(currentPosition, state, brushes, hull);
+  groundCheck(currentPosition, state, brushes, hull, groundNormal);
 
   return {currentPosition, state};
 }
