@@ -32,15 +32,9 @@ TEST(TransformedEntityTest, HasDefaultTransform) {
 
   const auto& entity = world.createEntity<game::core::TransformedEntity>();
 
-  EXPECT_EQ(
-    entity.getTransform().position, game::math::Vector3::zero()
-  );
-  EXPECT_EQ(
-    entity.getTransform().rotation, game::math::Vector3::zero()
-  );
-  EXPECT_EQ(
-    entity.getTransform().scale, game::math::Vector3(1.0f, 1.0f, 1.0f)
-  );
+  EXPECT_EQ(entity.getTransform().position, game::math::Vector3::zero());
+  EXPECT_EQ(entity.getTransform().rotation, game::math::Vector3::zero());
+  EXPECT_EQ(entity.getTransform().scale, game::math::Vector3(1.0f, 1.0f, 1.0f));
 }
 
 TEST(TransformedEntityTest, RevisionChangesWhenTransformChanges) {

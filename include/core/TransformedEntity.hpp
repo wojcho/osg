@@ -5,7 +5,8 @@
 
 namespace game::core {
 
-// Entity with a world-space transform. Most interactive objects derive from this.
+// Entity with a world-space transform. Most interactive objects derive from
+// this.
 class TransformedEntity : public Entity {
  public:
   const game::math::Transform& getTransform() const noexcept;

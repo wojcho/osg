@@ -12,9 +12,8 @@ TEST(OsgConversionsTest, RotationMatchesEngineRotation) {
   for (const Vector3& axis :
        {Vector3::right(), Vector3::forward(), Vector3::up()}) {
     const Vector3 expected = axis.rotatedBy(rotation);
-    const ::osg::Vec3 actual =
-      game::platform::osg::toOsgRotation(rotation) *
-      ::osg::Vec3(axis.x, axis.y, axis.z);
+    const ::osg::Vec3 actual = game::platform::osg::toOsgRotation(rotation) *
+                               ::osg::Vec3(axis.x, axis.y, axis.z);
 
     EXPECT_NEAR(actual.x(), expected.x, 1e-5f);
     EXPECT_NEAR(actual.y(), expected.y, 1e-5f);

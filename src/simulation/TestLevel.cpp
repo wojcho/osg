@@ -14,17 +14,22 @@ using game::physics::Plane;
 
 // A wedge on the floor, rising towards +Y from height 0 to `height`.
 Brush ramp(
-  const float minX, const float maxX, const float minY, const float maxY,
+  const float minX,
+  const float maxX,
+  const float minY,
+  const float maxY,
   const float height
 ) {
   const float length = maxY - minY;
-  return Brush(std::vector<Plane>{
-    {{1, 0, 0}, maxX},
-    {{-1, 0, 0}, -minX},
-    {{0, 1, 0}, maxY},
-    {{0, 0, -1}, 0},
-    {{0, -height, length}, -height * minY},
-  });
+  return Brush(
+    std::vector<Plane>{
+      {{1, 0, 0}, maxX},
+      {{-1, 0, 0}, -minX},
+      {{0, 1, 0}, maxY},
+      {{0, 0, -1}, 0},
+      {{0, -height, length}, -height * minY},
+    }
+  );
 }
 
 }  // namespace
@@ -49,9 +54,7 @@ void loadTestLevel(game::core::World& world) {
   for (int i = 0; i < 4; ++i) {
     const float height = 0.25f * static_cast<float>(i + 1);
     const float y = 3.0f + 0.5f * static_cast<float>(i);
-    brushes.push_back(
-      Brush::box({3, y, height * 0.5f}, {2, 0.5f, height})
-    );
+    brushes.push_back(Brush::box({3, y, height * 0.5f}, {2, 0.5f, height}));
   }
 
   world.setLevel(std::move(brushes));

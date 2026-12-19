@@ -193,9 +193,9 @@ TEST(OsgInputHandlerTest, MouseIsIgnoredUntilCaptured) {
   OsgInputHandler osgInputHandler(inputHandler, 7, nullptr, nullptr);
   osgViewer::Viewer viewer;
 
-  EXPECT_FALSE(sendMouse(
-    osgInputHandler, viewer, osgGA::GUIEventAdapter::MOVE, 0.5f, 0.5f
-  ));
+  EXPECT_FALSE(
+    sendMouse(osgInputHandler, viewer, osgGA::GUIEventAdapter::MOVE, 0.5f, 0.5f)
+  );
   EXPECT_FALSE(inputHandler.getState(7).has_value());
 }
 

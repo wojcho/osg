@@ -11,13 +11,13 @@
 
 using game::math::Vector3;
 using game::physics::Brush;
+using game::simulation::GRAVITY;
+using game::simulation::JUMP_SPEED;
+using game::simulation::MOVE_SPEED;
 using game::simulation::MovementState;
 using game::simulation::MovementStepResult;
 using game::simulation::playerHull;
 using game::simulation::stepMovement;
-using game::simulation::GRAVITY;
-using game::simulation::JUMP_SPEED;
-using game::simulation::MOVE_SPEED;
 
 namespace {
 
@@ -98,9 +98,8 @@ TEST(MovementTest, WalksForwardOnGround) {
   MovementState state{Vector3::zero(), true};
 
   const float dt = 0.1f;
-  const auto result = stepMovement(
-    position, state, Vector3::forward(), 0.0f, false, dt, brushes
-  );
+  const auto result =
+    stepMovement(position, state, Vector3::forward(), 0.0f, false, dt, brushes);
 
   EXPECT_TRUE(result.state.onGround);
   EXPECT_NEAR(result.state.velocity.y, MOVE_SPEED, 0.15f);
@@ -175,9 +174,8 @@ TEST(MovementTest, FrictionSlowsHorizontalSpeedWithoutInput) {
   Vector3 position(0, 0, 0.01f);
   MovementState state{Vector3(0, MOVE_SPEED, 0), true};
 
-  const auto result = stepMovement(
-    position, state, Vector3::zero(), 0.0f, false, 0.2f, brushes
-  );
+  const auto result =
+    stepMovement(position, state, Vector3::zero(), 0.0f, false, 0.2f, brushes);
 
   const float horizontal = std::sqrt(
     result.state.velocity.x * result.state.velocity.x +

@@ -20,9 +20,7 @@ bool isFinite(const Vector3& v) {
   return std::isfinite(v.x) && std::isfinite(v.y) && std::isfinite(v.z);
 }
 
-bool isBehindAll(
-  const std::vector<Plane>& planes, const Vector3& point
-) {
+bool isBehindAll(const std::vector<Plane>& planes, const Vector3& point) {
   return std::all_of(planes.begin(), planes.end(), [&](const Plane& plane) {
     return plane.signedDistance(point) <= TOLERANCE;
   });
@@ -162,13 +160,12 @@ const Aabb& Brush::getBounds() const noexcept {
 
 void Brush::buildFaces(const std::vector<Vector3>& vertices) {
   for (const Plane& plane : planes) {
-    const bool repeated = std::any_of(
-      polygons.begin(), polygons.end(), [&](const Polygon& face) {
+    const bool repeated =
+      std::any_of(polygons.begin(), polygons.end(), [&](const Polygon& face) {
         return face.normal.dot(plane.normal) > 1.0f - 1e-6f &&
                std::abs(plane.signedDistance(face.vertices.front())) <=
                  TOLERANCE;
-      }
-    );
+      });
     if (repeated) {
       continue;
     }
@@ -195,7 +192,9 @@ void Brush::buildFaces(const std::vector<Vector3>& vertices) {
     };
     std::sort(
       face.vertices.begin(), face.vertices.end(),
-      [&](const Vector3& a, const Vector3& b) { return angle(a) < angle(b); }
+      [&](const Vector3& a, const Vector3& b) {
+        return angle(a) < angle(b);
+      }
     );
 
     polygons.push_back(std::move(face));
@@ -207,9 +206,7 @@ void Brush::buildFaces(const std::vector<Vector3>& vertices) {
 // along the world axes, and ones along brush edges. Without them a box would
 // collide with empty space near sharp corners.
 void Brush::addBevels(const std::vector<Vector3>& vertices) {
-  const Vector3 axes[] = {
-    Vector3::right(), Vector3::forward(), Vector3::up()
-  };
+  const Vector3 axes[] = {Vector3::right(), Vector3::forward(), Vector3::up()};
 
   addPlaneIfNew({axes[0], bounds.maxs.x});
   addPlaneIfNew({axes[0] * -1.0f, -bounds.mins.x});

@@ -10,8 +10,7 @@
 namespace game::simulation {
 
 GameSimulation::GameSimulation(
-  game::core::World& newWorld,
-  game::input::InputHandler& newInputHandler
+  game::core::World& newWorld, game::input::InputHandler& newInputHandler
 ) noexcept
   : world(newWorld), inputHandler(newInputHandler) {
 }
@@ -36,9 +35,8 @@ void GameSimulation::tick(const float dt) {
 
   const auto& brushes = world.getBrushes();
 
-  world.forEach<game::core::Player>([this, dt, &brushes](
-                                      game::core::Player& player
-                                    ) {
+  world.forEach<game::core::Player>([this, dt,
+                                     &brushes](game::core::Player& player) {
     const auto actions = inputHandler.consumeActions(player.getId());
     const bool jumpPressed =
       actions.find(game::input::Action::Jump) != actions.end();
@@ -54,19 +52,11 @@ void GameSimulation::tick(const float dt) {
       }
     }
 
-    const MovementState previous{
-      player.getVelocity(),
-      player.isOnGround()
-    };
+    const MovementState previous{player.getVelocity(), player.isOnGround()};
 
     const MovementStepResult result = stepMovement(
-      player.getTransform().position,
-      previous,
-      wishDirection,
-      player.getTransform().rotation.y,
-      jumpPressed,
-      dt,
-      brushes
+      player.getTransform().position, previous, wishDirection,
+      player.getTransform().rotation.y, jumpPressed, dt, brushes
     );
 
     player.setPosition(result.position);

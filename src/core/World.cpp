@@ -12,9 +12,7 @@ std::unique_ptr<game::snapshot::EntitySnapshot> makeLevelSnapshot(
 ) {
   std::vector<game::physics::Polygon> faces;
   for (const game::physics::Brush& brush : brushes) {
-    faces.insert(
-      faces.end(), brush.getFaces().begin(), brush.getFaces().end()
-    );
+    faces.insert(faces.end(), brush.getFaces().begin(), brush.getFaces().end());
   }
 
   return std::make_unique<game::snapshot::WorldspawnSnapshot>(

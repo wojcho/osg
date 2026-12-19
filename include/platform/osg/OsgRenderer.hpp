@@ -64,8 +64,7 @@ class OsgRenderer final : public game::render::Renderer {
   void updateCamera(const game::snapshot::PlayerSnapshot& snapshot);
 
   void updateLookDirection(
-    ::osg::MatrixTransform& node,
-    const game::snapshot::PlayerSnapshot& snapshot
+    ::osg::MatrixTransform& node, const game::snapshot::PlayerSnapshot& snapshot
   ) const;
 
   void updateVisibility();
@@ -75,13 +74,13 @@ class OsgRenderer final : public game::render::Renderer {
 
   ::osg::ref_ptr<osgViewer::GraphicsWindow> graphicsWindow;
 
-  std::unordered_map<
-    game::core::EntityId, ::osg::ref_ptr<::osg::MatrixTransform>
-  > entityNodes;
+  std::
+    unordered_map<game::core::EntityId, ::osg::ref_ptr<::osg::MatrixTransform>>
+      entityNodes;
 
-  std::unordered_map<
-    game::core::EntityId, ::osg::ref_ptr<::osg::MatrixTransform>
-  > lookDirectionNodes;
+  std::
+    unordered_map<game::core::EntityId, ::osg::ref_ptr<::osg::MatrixTransform>>
+      lookDirectionNodes;
 
   std::optional<game::core::EntityId> followTarget;
 

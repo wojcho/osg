@@ -23,27 +23,18 @@ class OsgInputHandler : public osgGA::GUIEventHandler {
   );
 
   bool handle(
-    const osgGA::GUIEventAdapter& event,
-    osgGA::GUIActionAdapter& actionAdapter
+    const osgGA::GUIEventAdapter& event, osgGA::GUIActionAdapter& actionAdapter
   ) override;
 
  private:
-  enum class KeyBinding {
-    Forward,
-    Backward,
-    Left,
-    Right,
-    Jump,
-    Unmapped
-  };
+  enum class KeyBinding { Forward, Backward, Left, Right, Jump, Unmapped };
 
   static KeyBinding getKeyBinding(int key) noexcept;
 
   void updateMovementInput();
 
   bool handleMouseMovement(
-    const osgGA::GUIEventAdapter& event,
-    osgGA::GUIActionAdapter& actionAdapter
+    const osgGA::GUIEventAdapter& event, osgGA::GUIActionAdapter& actionAdapter
   );
 
   void setMouseCaptured(bool captured);

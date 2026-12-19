@@ -1,6 +1,6 @@
-#include <utility>
-
 #include "platform/osg/OsgInputHandler.hpp"
+
+#include <utility>
 
 #include "input/InputCommand.hpp"
 #include "input/LookInput.hpp"
@@ -23,8 +23,7 @@ OsgInputHandler::OsgInputHandler(
 }
 
 bool OsgInputHandler::handle(
-  const osgGA::GUIEventAdapter& event,
-  osgGA::GUIActionAdapter& actionAdapter
+  const osgGA::GUIEventAdapter& event, osgGA::GUIActionAdapter& actionAdapter
 ) {
   const auto eventType = event.getEventType();
 
@@ -36,18 +35,14 @@ bool OsgInputHandler::handle(
 
   // Mouse button.
   if (eventType == osgGA::GUIEventAdapter::PUSH) {
-    if (event.getButton() ==
-        osgGA::GUIEventAdapter::LEFT_MOUSE_BUTTON) {
-
+    if (event.getButton() == osgGA::GUIEventAdapter::LEFT_MOUSE_BUTTON) {
       if (!mouseCaptured) {
         setMouseCaptured(true);
 
         // Start looking from the center, not from the click position.
-        const float centerX =
-          (event.getXmin() + event.getXmax()) * 0.5f;
+        const float centerX = (event.getXmin() + event.getXmax()) * 0.5f;
 
-        const float centerY =
-          (event.getYmin() + event.getYmax()) * 0.5f;
+        const float centerY = (event.getYmin() + event.getYmax()) * 0.5f;
 
         actionAdapter.requestWarpPointer(centerX, centerY);
 
@@ -64,8 +59,7 @@ bool OsgInputHandler::handle(
     return false;
   }
 
-  const bool pressed =
-    eventType == osgGA::GUIEventAdapter::KEYDOWN;
+  const bool pressed = eventType == osgGA::GUIEventAdapter::KEYDOWN;
 
   const int key = event.getKey();
 
@@ -120,9 +114,7 @@ bool OsgInputHandler::handle(
     case KeyBinding::Jump:
       inputHandler.apply(
         game::input::InputCommand{
-          targetPlayer,
-          game::input::Action::Jump,
-          pressed
+          targetPlayer, game::input::Action::Jump, pressed
         }
       );
       return true;
@@ -182,18 +174,15 @@ void OsgInputHandler::resetMousePosition() {
 }
 
 bool OsgInputHandler::handleMouseMovement(
-  const osgGA::GUIEventAdapter& event,
-  osgGA::GUIActionAdapter& actionAdapter
+  const osgGA::GUIEventAdapter& event, osgGA::GUIActionAdapter& actionAdapter
 ) {
   if (!mouseCaptured) {
     return false;
   }
 
-  const float centerX =
-    (event.getXmin() + event.getXmax()) * 0.5f;
+  const float centerX = (event.getXmin() + event.getXmax()) * 0.5f;
 
-  const float centerY =
-    (event.getYmin() + event.getYmax()) * 0.5f;
+  const float centerY = (event.getYmin() + event.getYmax()) * 0.5f;
 
   const float mouseX = event.getX();
   const float mouseY = event.getY();
@@ -226,11 +215,11 @@ bool OsgInputHandler::handleMouseMovement(
   if (deltaX != 0.0f || deltaY != 0.0f) {
     // OSG coordinates increase upwards.
     // The engine defines positive yaw as left and positive pitch as down.
-    inputHandler.apply(game::input::LookInput{
-      targetPlayer,
-      -deltaX * mouseSensitivity,
-      -deltaY * mouseSensitivity
-    });
+    inputHandler.apply(
+      game::input::LookInput{
+        targetPlayer, -deltaX * mouseSensitivity, -deltaY * mouseSensitivity
+      }
+    );
   }
 
   // Recenter the pointer.
@@ -246,21 +235,14 @@ bool OsgInputHandler::handleMouseMovement(
 
 void OsgInputHandler::updateMovementInput() {
   game::math::Vector3 direction(
-    static_cast<float>(rightPressed) -
-      static_cast<float>(leftPressed),
+    static_cast<float>(rightPressed) - static_cast<float>(leftPressed),
 
-    static_cast<float>(forwardPressed) -
-      static_cast<float>(backwardPressed),
+    static_cast<float>(forwardPressed) - static_cast<float>(backwardPressed),
 
     0.0f
   );
 
-  inputHandler.apply(
-    game::input::MovementInput{
-      targetPlayer,
-      direction
-    }
-  );
+  inputHandler.apply(game::input::MovementInput{targetPlayer, direction});
 }
 
 }  // namespace game::platform::osg

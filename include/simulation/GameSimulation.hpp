@@ -11,8 +11,7 @@ namespace game::simulation {
 class GameSimulation {
  public:
   GameSimulation(
-    game::core::World& world,
-    game::input::InputHandler& inputHandler
+    game::core::World& world, game::input::InputHandler& inputHandler
   ) noexcept;
 
   // Applies accumulated mouse look. Call once per frame, before ticking.

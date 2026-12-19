@@ -27,9 +27,11 @@ const Aabb HULL{
 
 TEST(LevelTest, SnapshotContainsEveryFace) {
   World world;
-  world.setLevel(std::vector<Brush>{
-    Brush::box({0, 0, 0}, {1, 1, 1}), Brush::box({3, 0, 0}, {1, 1, 1})
-  });
+  world.setLevel(
+    std::vector<Brush>{
+      Brush::box({0, 0, 0}, {1, 1, 1}), Brush::box({3, 0, 0}, {1, 1, 1})
+    }
+  );
 
   const auto snapshots = world.getFullSnapshot();
   ASSERT_EQ(snapshots.size(), 1U);
@@ -47,9 +49,7 @@ TEST(LevelTest, IsSentToTheRendererOnce) {
   game::simulation::loadTestLevel(world);
 
   EXPECT_EQ(world.getChangesSince({}).updated.size(), 1U);
-  EXPECT_TRUE(
-    world.getChangesSince({{LEVEL_ENTITY_ID, 1}}).updated.empty()
-  );
+  EXPECT_TRUE(world.getChangesSince({{LEVEL_ENTITY_ID, 1}}).updated.empty());
 }
 
 TEST(TestLevelTest, CannotBeLoadedTwice) {

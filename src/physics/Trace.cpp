@@ -91,15 +91,16 @@ TraceResult traceBox(
 
   // Everything the box passes through, to skip distant brushes cheaply.
   const Vector3 margin =
-    halfExtents +
-    Vector3(SURFACE_EPSILON, SURFACE_EPSILON, SURFACE_EPSILON);
+    halfExtents + Vector3(SURFACE_EPSILON, SURFACE_EPSILON, SURFACE_EPSILON);
   const Aabb swept{
     Vector3(
       std::min(from.x, to.x), std::min(from.y, to.y), std::min(from.z, to.z)
-    ) - margin,
+    ) -
+      margin,
     Vector3(
       std::max(from.x, to.x), std::max(from.y, to.y), std::max(from.z, to.z)
-    ) + margin
+    ) +
+      margin
   };
 
   TraceResult result;

@@ -13,8 +13,8 @@ namespace {
 using game::math::Vector3;
 using game::physics::Aabb;
 using game::physics::Brush;
-using game::physics::TraceResult;
 using game::physics::traceBox;
+using game::physics::TraceResult;
 
 Vector3 clipVelocity(const Vector3& velocity, const Vector3& normal) noexcept {
   const float backoff = velocity.dot(normal);
@@ -41,9 +41,7 @@ void groundCheck(
   const std::vector<Brush>& brushes,
   const Aabb& hull
 ) noexcept {
-  const Vector3 end(
-    position.x, position.y, position.z - GROUND_TRACE_DISTANCE
-  );
+  const Vector3 end(position.x, position.y, position.z - GROUND_TRACE_DISTANCE);
   const TraceResult trace = traceBox(brushes, position, end, hull);
 
   if (trace.hit() && isWalkable(trace.normal) && !trace.startSolid) {
@@ -77,12 +75,11 @@ void applyFriction(MovementState& state, const float dt) noexcept {
   }
 }
 
-// On the ground: set horizontal velocity toward the wish direction at MOVE_SPEED.
-// Airborne: leave horizontal velocity unchanged (air accel comes later).
+// On the ground: set horizontal velocity toward the wish direction at
+// MOVE_SPEED. Airborne: leave horizontal velocity unchanged (air accel comes
+// later).
 void applyGroundMove(
-  MovementState& state,
-  const Vector3& wishDirectionWorld,
-  const float wishSpeed
+  MovementState& state, const Vector3& wishDirectionWorld, const float wishSpeed
 ) noexcept {
   if (!state.onGround) {
     return;

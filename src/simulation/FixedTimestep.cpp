@@ -6,9 +6,7 @@
 
 namespace game::simulation {
 
-FixedTimestep::FixedTimestep(
-  const double newStep, const double newMaxFrameTime
-)
+FixedTimestep::FixedTimestep(const double newStep, const double newMaxFrameTime)
   : step(newStep), maxFrameTime(newMaxFrameTime) {
   if (!std::isfinite(step) || !std::isfinite(maxFrameTime) || step <= 0.0 ||
       maxFrameTime <= 0.0) {
